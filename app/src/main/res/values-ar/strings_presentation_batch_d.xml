@@ -8,8 +8,6 @@
     <string name="presentation_batch_d_cd_play_title">تشغيل %1$s</string>
     <string name="presentation_batch_d_cd_shuffle_play_artist">تشغيل أغاني الفنان عشوائياً</string>
     <string name="presentation_batch_d_change_photo">تغيير الصورة</string>
-    <string name="presentation_batch_d_cloud_only">سحابي فقط</string>
-    <string name="presentation_batch_d_cloud_sources_heading">سحابي</string>
     <string name="presentation_batch_d_edit_artist_image_cd">تعديل صورة الفنان</string>
     <string name="presentation_batch_d_edit_library_tabs_cd">تعديل</string>
     <string name="presentation_batch_d_eq_band_bass">الباس (الترددات المنخفضة)</string>

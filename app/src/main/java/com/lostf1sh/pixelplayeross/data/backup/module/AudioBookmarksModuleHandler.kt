@@ -82,7 +82,7 @@ class AudioBookmarksModuleHandler @Inject constructor(
                     unmatched++
                     bookmark.copy(songId = restoredBookmarkSongId(backupSongId), albumArtUri = null)
                 }
-                // A cloud song's id is derived from the server's, the same on every device.
+                // Any other id never came from MediaStore, so it can't clash with a local song.
                 else -> bookmark
             }
         }
@@ -138,9 +138,8 @@ class AudioBookmarksModuleHandler @Inject constructor(
         const val SONG = "song"
 
         /**
-         * Local songs are keyed by MediaStore id, a positive number. Synced cloud songs have
-         * negative ids derived from the server's, and songs played straight off a server have
-         * ids like "navidrome_…": both are the same on every device.
+         * Library songs are keyed by MediaStore id, a positive number. Backups from other builds
+         * can also hold negative or textual ids, which don't depend on the device.
          */
         fun isMediaStoreId(songId: String): Boolean = (songId.toLongOrNull() ?: 0L) > 0L
     }

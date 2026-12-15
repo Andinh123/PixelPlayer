@@ -72,8 +72,7 @@ internal fun resolveAlbumArtist(
 }
 
 internal fun buildAlbumGroupingKey(song: SongEntity, groupByTitle: Boolean = false): AlbumGroupingKey {
-    val localMedia = LocalArtworkUri.isLikelyLocalMedia(song.contentUriString)
-    if (groupByTitle && localMedia) {
+    if (groupByTitle) {
         buildTitleOnlyAlbumKey(song.albumName)?.let { return it }
     }
     return buildAlbumGroupingKey(
@@ -82,7 +81,7 @@ internal fun buildAlbumGroupingKey(song: SongEntity, groupByTitle: Boolean = fal
         albumArtUriString = song.albumArtUriString,
         parentDirectoryPath = song.parentDirectoryPath,
         fallbackAlbumId = song.albumId,
-        preferStableLocalIdentity = localMedia
+        preferStableLocalIdentity = true
     )
 }
 

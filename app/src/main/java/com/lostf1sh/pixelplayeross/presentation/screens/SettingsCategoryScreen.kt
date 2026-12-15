@@ -698,6 +698,14 @@ fun SettingsCategoryScreen(
                                     modifier = Modifier.settingHighlight("item_library_external_lyrics", highlightKey)
                                 )
                                 SwitchSettingItem(
+                                    title = stringResource(R.string.musicbrainz_auto_match_title),
+                                    subtitle = stringResource(R.string.musicbrainz_auto_match_subtitle),
+                                    checked = uiState.musicBrainzMatchEnabled,
+                                    onCheckedChange = { settingsViewModel.setMusicBrainzMatchEnabled(it) },
+                                    leadingIcon = { Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_library_musicbrainz_match", highlightKey)
+                                )
+                                SwitchSettingItem(
                                     title = stringResource(R.string.setcat_external_artist_images_title),
                                     subtitle = stringResource(R.string.setcat_external_artist_images_subtitle),
                                     checked = uiState.externalArtistImagesEnabled,
@@ -748,14 +756,6 @@ fun SettingsCategoryScreen(
                                     onSelectionChanged = { settingsViewModel.setThemePreset(it) },
                                     leadingIcon = { Icon(Icons.Outlined.Contrast, null, tint = MaterialTheme.colorScheme.secondary) },
                                     modifier = Modifier.settingHighlight("item_appearance_theme_preset", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(R.string.setcat_system_font_title),
-                                    subtitle = stringResource(R.string.setcat_system_font_subtitle),
-                                    checked = uiState.interfaceAppearance.useSystemFont,
-                                    onCheckedChange = settingsViewModel::setUseSystemFont,
-                                    leadingIcon = { Icon(Icons.Outlined.Style, null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_system_font", highlightKey)
                                 )
                                 ThemeSelectorItem(
                                     label = stringResource(R.string.setcat_interface_scale_title),
@@ -1397,14 +1397,6 @@ fun SettingsCategoryScreen(
                                     trailingIcon = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                                     modifier = Modifier.settingHighlight("item_about_app", highlightKey),
                                     onClick = { navController.navigateSafely("about") }
-                                )
-                                SettingsItem(
-                                    title = stringResource(R.string.updates_check_row_title),
-                                    subtitle = stringResource(R.string.updates_settings_subtitle),
-                                    leadingIcon = { Icon(Icons.Rounded.SystemUpdate, null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    modifier = Modifier.settingHighlight("item_updates", highlightKey),
-                                    onClick = { navController.navigateSafely(Screen.Updates.route) }
                                 )
                             }
                         }

@@ -2,6 +2,7 @@
 
 package com.lostf1sh.pixelplayeross.presentation.recap
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -199,7 +200,7 @@ private fun RecapSummaryCard(slide: RecapSlide.Summary, palette: RecapPalette) {
             Text(
                 text = stringResource(R.string.recap_intro_kicker),
                 style = MaterialTheme.typography.labelLarge,
-                fontFamily = rememberRecapFlexFont(weight = 680, width = 110f),
+                fontWeight = FontWeight(680),
                 color = ink.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -283,7 +284,7 @@ private fun SummaryCell(cell: SummaryCellData, palette: RecapPalette, modifier: 
             Text(
                 text = cell.value,
                 style = MaterialTheme.typography.titleSmall,
-                fontFamily = rememberRecapFlexFont(weight = 740, width = 104f),
+                fontWeight = FontWeight(740),
                 color = ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

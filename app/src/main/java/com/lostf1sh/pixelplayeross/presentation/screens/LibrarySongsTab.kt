@@ -24,9 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +50,8 @@ import com.lostf1sh.pixelplayeross.presentation.selection.dragToSelect
 import com.lostf1sh.pixelplayeross.presentation.selection.rememberDragToSelectState
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlayerViewModel
 import com.lostf1sh.pixelplayeross.presentation.components.subcomps.EnhancedSongListItem
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -61,6 +65,8 @@ import com.lostf1sh.pixelplayeross.presentation.components.songFastScrollLabel
 import androidx.compose.ui.text.style.TextOverflow
 import com.lostf1sh.pixelplayeross.presentation.utils.SegmentedItemShapeDefaults
 import com.lostf1sh.pixelplayeross.presentation.utils.getSegmentedItemShape
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -86,7 +92,10 @@ fun LibrarySongsTab(
     onLocateCurrentSongVisibilityChanged: (Boolean) -> Unit = {},
     onRegisterLocateCurrentSongAction: ((() -> Unit)?) -> Unit = {},
     storageFilter: StorageFilter = StorageFilter.ALL,
-    hasCurrentSong: Boolean = false
+    hasCurrentSong: Boolean = false,
+    isReordering: Boolean = false,
+    onMoveSong: (songId: String, afterId: String?, beforeId: String?) -> Job = { _, _, _ -> Job() },
+    onMoveSongToEdge: (songId: String, toTop: Boolean) -> Job = { _, _ -> Job() }
 ) {
     val listState = rememberRestoredLazyListState(songs)
     val dummyListState = rememberLazyListState()
@@ -95,8 +104,70 @@ fun LibrarySongsTab(
     val visibilityCallback by rememberUpdatedState(onLocateCurrentSongVisibilityChanged)
     val registerActionCallback by rememberUpdatedState(onRegisterLocateCurrentSongAction)
     val dragSelectState = rememberDragToSelectState<Song>()
-    val dragSelectSongAt: (Int) -> Song? = remember(songs) {
+
+    val isCustomOrder = sortOption == SortOption.SongCustomOrder
+    val showDragHandles = isReordering && isCustomOrder
+    var lastSongDrag by remember(songs) { mutableStateOf<LibrarySongDrag?>(null) }
+    val loadedSongAt: (Int) -> Song? = remember(songs) {
         { index -> if (index in 0 until songs.itemCount) songs.peek(index) else null }
+    }
+    val activeSongDrag: () -> LibrarySongDrag? = {
+        lastSongDrag?.takeIf { isCustomOrder && it.appliesTo { index -> loadedSongAt(index)?.id } }
+    }
+    val shownSongAt: (Int) -> Song? = { position ->
+        val drag = activeSongDrag()
+        when {
+            drag == null -> loadedSongAt(position)
+            position == drag.to -> drag.song
+            else -> loadedSongAt(drag.sourceIndex(position))
+        }
+    }
+    // Once the list has moved on, or reordering is left, an old move must not be drawn again: the
+    // order it started from comes back when the moves are cancelled.
+    LaunchedEffect(songs.itemSnapshotList, showDragHandles) {
+        if (!showDragHandles || activeSongDrag() == null) lastSongDrag = null
+    }
+    val reorderableState = rememberReorderableLazyListState(
+        lazyListState = listState,
+        scrollThresholdPadding = PaddingValues(
+            bottom = if (hasCurrentSong) bottomBarHeight + MiniPlayerHeight else bottomBarHeight
+        ),
+        onMove = { from, to ->
+            val drag = activeSongDrag()
+            val song = drag?.song ?: loadedSongAt(from.index)
+            if (song != null && to.index in 0 until songs.itemCount) {
+                lastSongDrag = LibrarySongDrag(song = song, from = drag?.from ?: from.index, to = to.index)
+            }
+        }
+    )
+    // Draws the move until the saved order, which normally arrives well before the delay, takes over.
+    val saveSongMove: (LibrarySongDrag, () -> Job) -> Unit = { move, save ->
+        coroutineScope.launch {
+            save().join()
+            delay(SONG_DROP_SETTLE_MS)
+            if (lastSongDrag === move) lastSongDrag = null
+        }
+    }
+    val onSongSentToEdge: (Song, Int, Boolean) -> Unit = { song, position, toTop ->
+        val move = LibrarySongDrag(
+            song = song,
+            from = activeSongDrag()?.from ?: position,
+            to = if (toTop) 0 else songs.itemCount - 1
+        )
+        // The list would otherwise follow the song when it was the first one on the screen.
+        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+        lastSongDrag = move
+        saveSongMove(move) { onMoveSongToEdge(song.id, toTop) }
+    }
+    val onSongDropped: () -> Unit = {
+        val drag = activeSongDrag()
+        if (drag == null || drag.from == drag.to) {
+            lastSongDrag = null
+        } else {
+            val above = shownSongAt(drag.to - 1)?.id
+            val below = shownSongAt(drag.to + 1)?.id
+            saveSongMove(drag) { onMoveSong(drag.song.id, above, below) }
+        }
     }
     val songFastScrollLabelProvider = remember(songs, sortOption) {
         { index: Int ->
@@ -285,7 +356,7 @@ fun LibrarySongsTab(
                                 .dragToSelect(
                                     state = dragSelectState,
                                     listState = activeListState,
-                                    itemAt = dragSelectSongAt,
+                                    itemAt = { index -> shownSongAt(index) },
                                     itemKey = Song::id,
                                     selectedKeys = currentSelectedSongIds,
                                     onSelectionChange = onSongDragSelectionChange,
@@ -296,12 +367,24 @@ fun LibrarySongsTab(
                             contentPadding = PaddingValues(bottom = bottomBarHeight + MiniPlayerHeight + 30.dp)
                         ) {
 
+                            val songDrag = activeSongDrag()
                             items(
                                 count = songs.itemCount,
-                                key = { index -> songs.peek(index)?.id ?: index },
+                                key = { index ->
+                                    if (index == songDrag?.to) {
+                                        songDrag.song.id
+                                    } else {
+                                        val source = songDrag?.sourceIndex(index) ?: index
+                                        songs.peek(source)?.id ?: source
+                                    }
+                                },
                                 contentType = { "song" }
                             ) { index ->
-                                val song = songs[index]
+                                val song = if (index == songDrag?.to) {
+                                    songDrag.song
+                                } else {
+                                    songs[songDrag?.sourceIndex(index) ?: index]
+                                }
                                 val itemShape = getSegmentedItemShape(index, songs.itemCount)
                                 
                                 if (song != null) {
@@ -311,32 +394,54 @@ fun LibrarySongsTab(
                                         { songFromListItem -> onMoreOptionsClick(songFromListItem) }
                                     }
                                     
-                                    val rememberedOnClick: () -> Unit = remember(song, isSelectionMode) {
-                                        if (isSelectionMode) {
+                                    val rememberedOnClick: () -> Unit = remember(song, isSelectionMode, showDragHandles) {
+                                        if (showDragHandles) {
+                                            {}
+                                        } else if (isSelectionMode) {
                                             { onSongSelectionToggle(song) }
                                         } else {
                                             { playerViewModel.showAndPlaySongFromLibrary(song) }
                                         }
                                     }
                                     
-                                    val rememberedOnLongPress: () -> Unit = remember(song) {
+                                    val rememberedOnLongPress: () -> Unit = remember(song, showDragHandles) {
                                         {
-                                            onSongLongPress(song)
-                                            dragSelectState.onItemLongPressed(song)
+                                            if (!showDragHandles) {
+                                                onSongLongPress(song)
+                                                dragSelectState.onItemLongPressed(song)
+                                            }
                                         }
                                     }
 
-                                    LibraryPlaybackAwareSongItem(
-                                        song = song,
-                                        playerViewModel = playerViewModel,
-                                        isSelected = isSelected,
-                                        isSelectionMode = isSelectionMode,
-                                        selectionIndex = if (isSelectionMode) getSelectionIndex(song.id) else null,
-                                        customShape = itemShape,
-                                        onLongPress = rememberedOnLongPress,
-                                        onMoreOptionsClick = rememberedOnMoreOptionsClick,
-                                        onClick = rememberedOnClick
-                                    )
+                                    val songItem: @Composable ((@Composable () -> Unit)?) -> Unit = { dragHandle ->
+                                        LibraryPlaybackAwareSongItem(
+                                            song = song,
+                                            playerViewModel = playerViewModel,
+                                            isSelected = isSelected,
+                                            isSelectionMode = isSelectionMode,
+                                            selectionIndex = if (isSelectionMode) getSelectionIndex(song.id) else null,
+                                            customShape = itemShape,
+                                            onLongPress = rememberedOnLongPress,
+                                            dragHandle = dragHandle,
+                                            showMoreOptionsButton = dragHandle == null,
+                                            onMoreOptionsClick = rememberedOnMoreOptionsClick,
+                                            onClick = rememberedOnClick
+                                        )
+                                    }
+                                    if (showDragHandles) {
+                                        ReorderableItem(state = reorderableState, key = song.id) {
+                                            songItem {
+                                                LibrarySongDragHandle(
+                                                    // One move at a time: the next starts from the saved order.
+                                                    enabled = songDrag == null || songDrag.song.id == song.id,
+                                                    onDropped = onSongDropped,
+                                                    onSendToEdge = { toTop -> onSongSentToEdge(song, index, toTop) }
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        songItem(null)
+                                    }
                                 } else {
                                      EnhancedSongListItem(
                                         song = Song.emptySong(),
@@ -369,6 +474,8 @@ fun LibrarySongsTab(
         }
     }
 }
+
+private const val SONG_DROP_SETTLE_MS = 1_500L
 
 /**
  * Determines whether a list item is fully visible within the viewport, accounting for

@@ -2,7 +2,6 @@
 
 package com.lostf1sh.pixelplayeross.presentation.screens
 
-import com.lostf1sh.pixelplayeross.ui.theme.withInterfaceFont
 
 import com.lostf1sh.pixelplayeross.presentation.navigation.navigateSafely
 import com.lostf1sh.pixelplayeross.presentation.navigation.navigateSafelyReplacing
@@ -59,6 +58,7 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.SelectAll
@@ -121,12 +121,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -144,6 +141,7 @@ import coil.compose.AsyncImagePainter
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.size.Size
+import com.lostf1sh.pixelplayeross.LinkDownloadActivity
 import com.lostf1sh.pixelplayeross.R
 import com.lostf1sh.pixelplayeross.presentation.components.ShimmerBox
 import com.lostf1sh.pixelplayeross.data.model.Album
@@ -152,7 +150,6 @@ import com.lostf1sh.pixelplayeross.data.model.Genre
 import com.lostf1sh.pixelplayeross.data.model.MusicFolder
 import com.lostf1sh.pixelplayeross.data.model.FolderSource
 import com.lostf1sh.pixelplayeross.data.model.Song
-import com.lostf1sh.pixelplayeross.data.offline.CloudOfflineRepository
 import com.lostf1sh.pixelplayeross.data.model.SortOption
 import com.lostf1sh.pixelplayeross.data.model.StorageFilter
 import com.lostf1sh.pixelplayeross.presentation.components.MiniPlayerHeight
@@ -180,7 +177,6 @@ import com.lostf1sh.pixelplayeross.presentation.components.subcomps.SelectionCou
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.ColorSchemePair
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlayerUiState
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlayerViewModel
-import com.lostf1sh.pixelplayeross.presentation.viewmodel.CloudDownloadsViewModel
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.sharedPlayerViewModel
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlaylistUiState
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlaylistViewModel
@@ -282,14 +278,6 @@ import com.lostf1sh.pixelplayeross.presentation.components.rememberModalSheetSta
 val ListExtraBottomGap = 30.dp
 val PlayerSheetCollapsedCornerRadius = 32.dp
 private const val ENABLE_FOLDERS_SOURCE_TOGGLE = true
-private const val ENABLE_FOLDERS_STORAGE_FILTER = false
-
-/** Tabs whose header shows the quick source filter (all / cloud / on-device). */
-private fun LibraryTabId.hasStorageFilterButton(): Boolean = when (this) {
-    LibraryTabId.SONGS, LibraryTabId.ALBUMS, LibraryTabId.ARTISTS, LibraryTabId.LIKED -> true
-    LibraryTabId.FOLDERS -> ENABLE_FOLDERS_STORAGE_FILTER
-    LibraryTabId.PLAYLISTS, LibraryTabId.GENRES -> false
-}
 
 private const val FOLDER_NAVIGATION_ROOT_KEY = "__folder_root__"
 private const val FOLDER_NAVIGATION_FORWARD = 1
@@ -318,8 +306,7 @@ private data class LibraryScreenPlayerProjection(
     val musicFolders: ImmutableList<MusicFolder> = persistentListOf(),
     val isLoadingLibraryCategories: Boolean = true,
     val isSyncingLibrary: Boolean = false,
-    val isLoadingInitialSongs: Boolean = true,
-    val hideLocalMedia: Boolean = false
+    val isLoadingInitialSongs: Boolean = true
 )
 
 private fun PlayerUiState.toLibraryScreenProjection(): LibraryScreenPlayerProjection =
@@ -341,8 +328,7 @@ private fun PlayerUiState.toLibraryScreenProjection(): LibraryScreenPlayerProjec
         musicFolders = musicFolders,
         isLoadingLibraryCategories = isLoadingLibraryCategories,
         isSyncingLibrary = isSyncingLibrary,
-        isLoadingInitialSongs = isLoadingInitialSongs,
-        hideLocalMedia = hideLocalMedia
+        isLoadingInitialSongs = isLoadingInitialSongs
     )
 
 @RequiresApi(Build.VERSION_CODES.R)
@@ -355,7 +341,6 @@ fun LibraryScreen(
     playlistViewModel: PlaylistViewModel = hiltViewModel(),
     libraryViewModel: LibraryViewModel = hiltViewModel(),
     songInfoBottomSheetViewModel: SongInfoBottomSheetViewModel = hiltViewModel(),
-    cloudDownloadsViewModel: CloudDownloadsViewModel = hiltViewModel(),
     smartMixViewModel: SmartMixViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -412,7 +397,11 @@ fun LibraryScreen(
     val m3uImportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
-        uri?.let { playlistViewModel.importM3u(it) }
+        uri?.let { file ->
+            playlistViewModel.importPlaylistFile(file) {
+                context.startActivity(LinkDownloadActivity.openFileIntent(context, file))
+            }
+        }
     }
 
     var showReorderTabsSheet by remember { mutableStateOf(false) }
@@ -699,6 +688,19 @@ fun LibraryScreen(
         LibraryTabId.ARTISTS -> isArtistSelectionMode
         LibraryTabId.GENRES -> isGenreSelectionMode
     }
+    val songQuery by libraryViewModel.songQuery.collectAsStateWithLifecycle()
+    val songSearchResults by libraryViewModel.songSearchResults.collectAsStateWithLifecycle()
+    val isReorderingSongs by libraryViewModel.isReorderingSongs.collectAsStateWithLifecycle()
+    val isSearchingSongs = songQuery != null
+    // Both belong to the Songs tab, and end when it is left.
+    LaunchedEffect(visibleCurrentTabId) {
+        if (visibleCurrentTabId != LibraryTabId.SONGS) {
+            libraryViewModel.closeSongSearch()
+            libraryViewModel.finishReorderingSongs()
+        }
+    }
+    DisposableEffect(libraryViewModel) { onDispose { libraryViewModel.finishReorderingSongs() } }
+
     val canHandleFolderBack = visibleCurrentTabId == LibraryTabId.FOLDERS &&
             canNavigateBackInFolders &&
             !isSortSheetVisible
@@ -707,9 +709,13 @@ fun LibraryScreen(
     // LibraryScreen has not recomposed yet. It also preserves player priority after late registration.
     PlayerSheetAwareBackHandler(
         coordinator = playerViewModel.playerSheetBackCoordinator,
-        enabled = hasSelectionInCurrentTab || canHandleFolderBack
+        enabled = hasSelectionInCurrentTab || canHandleFolderBack || isReorderingSongs || isSearchingSongs
     ) {
         when {
+            isReorderingSongs -> libraryViewModel.finishReorderingSongs()
+
+            isSearchingSongs && !hasSelectionInCurrentTab -> libraryViewModel.closeSongSearch()
+
             hasSelectionInCurrentTab -> {
                 when (visibleCurrentTabId) {
                     LibraryTabId.PLAYLISTS -> {
@@ -842,7 +848,15 @@ fun LibraryScreen(
             ) {
                 TopAppBar(
                     title = {
-                        if (isCompactNavigation) {
+                        val query = songQuery
+                        if (query != null) {
+                            LibrarySongSearchField(
+                                query = query,
+                                onQueryChange = libraryViewModel::setSongQuery,
+                                onClose = libraryViewModel::closeSongSearch,
+                                modifier = Modifier.padding(end = 14.dp)
+                            )
+                        } else if (isCompactNavigation) {
                             LibraryNavigationCompactTitle(
                                 modifier = Modifier.padding(start = 2.dp),
                                 title = currentTabTitle,
@@ -876,6 +890,24 @@ fun LibraryScreen(
                         }
                     },
                     actions = {
+                        if (isSearchingSongs) return@TopAppBar
+                        if (visibleCurrentTabId == LibraryTabId.SONGS && !isReorderingSongs) {
+                            FilledIconButton(
+                                colors = IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+                                onClick = {
+                                    multiSelectionState.clearSelection()
+                                    libraryViewModel.openSongSearch()
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Search,
+                                    contentDescription = stringResource(R.string.library_search_open)
+                                )
+                            }
+                        }
                         FilledIconButton(
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -1101,7 +1133,12 @@ fun LibraryScreen(
                         }
 
                         AnimatedContent(
-                            targetState = hasSelectionInCurrentTab,
+                            targetState = when {
+                                isReorderingSongs -> LibraryRowMode.REORDER
+                                hasSelectionInCurrentTab -> LibraryRowMode.SELECTION
+                                isSearchingSongs -> LibraryRowMode.SEARCH
+                                else -> LibraryRowMode.ACTIONS
+                            },
                             label = "ActionRowModeSwitch",
                             transitionSpec = {
                                 (slideInHorizontally { -it } + fadeIn()) togetherWith
@@ -1114,8 +1151,15 @@ fun LibraryScreen(
                                     end = 10.dp
                                 )
                                 .heightIn(min = 56.dp)
-                        ) { inSelectionMode ->
-                            if (inSelectionMode) {
+                        ) { rowMode ->
+                            if (rowMode == LibraryRowMode.REORDER) {
+                                LibraryReorderRow(
+                                    onCancel = libraryViewModel::cancelReorderingSongs,
+                                    onDone = libraryViewModel::finishReorderingSongs
+                                )
+                            } else if (rowMode == LibraryRowMode.SEARCH) {
+                                LibrarySearchInfoRow(count = songSearchResults?.size)
+                            } else if (rowMode == LibraryRowMode.SELECTION) {
                                 if (visibleCurrentTabId == LibraryTabId.PLAYLISTS && isPlaylistSelectionMode) {
                                     SelectionActionRow(
                                         selectedCount = selectedPlaylists.size,
@@ -1213,8 +1257,8 @@ fun LibraryScreen(
                                                 }
                                                 LibraryTabId.SONGS -> {
                                                     scope.launch {
-                                                        val songsToSelect =
-                                                            playerViewModel.getSongsForCurrentLibrarySelection()
+                                                        val songsToSelect = libraryViewModel.songSearchResults.value
+                                                            ?: playerViewModel.getSongsForCurrentLibrarySelection()
                                                         multiSelectionState.selectAll(songsToSelect)
                                                     }
                                                 }
@@ -1247,7 +1291,7 @@ fun LibraryScreen(
                                     onLocateClick = { locateAction?.invoke() },
                                     isPlaylistTab = visibleCurrentTabId == LibraryTabId.PLAYLISTS,
                                     isFoldersTab = visibleCurrentTabId == LibraryTabId.FOLDERS && (!playerUiState.isFoldersPlaylistView || playerUiState.currentFolder != null),
-                                    onImportM3uClick = { m3uImportLauncher.launch("audio/x-mpegurl") },
+                                    onImportM3uClick = { m3uImportLauncher.launch("*/*") },
                                     currentFolder = playerUiState.currentFolder,
                                     folderRootPath = playerUiState.folderSourceRootPath.ifBlank {
                                         Environment.getExternalStorageDirectory().path
@@ -1256,9 +1300,9 @@ fun LibraryScreen(
                                     onFolderClick = { playerViewModel.navigateToFolder(it) },
                                     onNavigateBack = { playerViewModel.navigateBackFolder() },
                                     isShuffleEnabled = isShuffleEnabled,
-                                    showStorageFilterButton = visibleCurrentTabId.hasStorageFilterButton(),
-                                    currentStorageFilter = playerUiState.currentStorageFilter,
-                                    onStorageFilterClick = { playerViewModel.toggleStorageFilter() }
+                                    showReorderButton = visibleCurrentTabId == LibraryTabId.SONGS &&
+                                        playerUiState.currentSongSortOption == SortOption.SongCustomOrder,
+                                    onReorderClick = libraryViewModel::startReorderingSongs
                                 )
                             }
                         }
@@ -1327,7 +1371,13 @@ fun LibraryScreen(
                                 ),
                                 initiallyShowSecondary = showsFolderSongs &&
                                     playerUiState.currentFolder?.songs?.isNotEmpty() == true,
-                                advancedSortingEnabled = if (isSongsTab) secondarySongSort != null else null,
+                                advancedSortingEnabled = if (
+                                    isSongsTab && selectedOptionForSheet != SortOption.SongCustomOrder
+                                ) {
+                                    secondarySongSort != null
+                                } else {
+                                    null
+                                },
                                 onAdvancedSortingChange = { enabled ->
                                     playerViewModel.setSecondarySongSortOption(
                                         if (enabled) songSecondaryOptions.firstOrNull() else null
@@ -1502,27 +1552,6 @@ fun LibraryScreen(
                                             )
                                         }
                                     }
-                                    // Genres span every source, so "cloud only" would not change that tab.
-                                    if (!isFoldersTab && !isGenresTab) {
-                                        Spacer(modifier = Modifier.height(12.dp))
-                                        Text(
-                                            text = stringResource(R.string.presentation_batch_d_cloud_sources_heading),
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            fontFamily = com.lostf1sh.pixelplayeross.ui.theme.RoundedSans,
-                                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                            modifier = Modifier.padding(start = 2.dp, bottom = 8.dp)
-                                        )
-                                        com.lostf1sh.pixelplayeross.presentation.components.LibrarySheetToggleCard(
-                                            label = stringResource(R.string.presentation_batch_d_cloud_only),
-                                            checked = playerUiState.hideLocalMedia,
-                                            boxBackgroundColor = if (playerUiState.hideLocalMedia)
-                                                MaterialTheme.colorScheme.tertiary
-                                            else
-                                                MaterialTheme.colorScheme.surfaceContainerLow,
-                                            boxCornerRadius = if (playerUiState.hideLocalMedia) 18.dp else 50.dp,
-                                            onCheckedChange = { playerViewModel.setHideLocalMedia(it) }
-                                        )
-                                    }
                                 }
                             )
                         }
@@ -1535,6 +1564,8 @@ fun LibraryScreen(
                                     .padding(top = 8.dp),
                                 pageSpacing = 0.dp,
                                 beyondViewportPageCount = 1,
+                                // A swipe that misses its song would leave the tab, and with it these.
+                                userScrollEnabled = !isReorderingSongs && !isSearchingSongs,
                                 key = { it }
                             ) { page ->
                                 val tabIndex = resolveTabIndex(
@@ -1548,7 +1579,11 @@ fun LibraryScreen(
                                         // collecting; the flows are cachedIn the view model, so a page that comes back
                                         // starts from the cached items.
                                         val allSongsLazyPagingItems = libraryViewModel.songsPagingFlow.collectAsLazyPagingItems()
+                                        Box {
                                         LibrarySongsTab(
+                                            isReordering = isReorderingSongs,
+                                            onMoveSong = libraryViewModel::moveSong,
+                                            onMoveSongToEdge = libraryViewModel::moveSongToEdge,
                                             songs = allSongsLazyPagingItems,
                                             isLoading = isLibraryLoading,
                                             playerViewModel = playerViewModel,
@@ -1573,6 +1608,20 @@ fun LibraryScreen(
                                             storageFilter = playerUiState.currentStorageFilter,
                                             hasCurrentSong = hasCurrentSong
                                         )
+                                        songSearchResults?.let { found ->
+                                            LibrarySongSearchResults(
+                                                songs = found,
+                                                playerViewModel = playerViewModel,
+                                                bottomBarHeight = bottomBarHeightDp,
+                                                isSelectionMode = isSelectionMode,
+                                                selectedSongIds = selectedSongIds,
+                                                getSelectionIndex = playerViewModel.multiSelectionStateHolder::getSelectionIndex,
+                                                onSongClick = { playerViewModel.showAndPlaySongFromLibrary(it) },
+                                                onSongLongPress = onSongLongPress,
+                                                onMoreOptionsClick = stableOnMoreOptionsClick
+                                            )
+                                        }
+                                        }
                                     }
                                     LibraryTabId.ALBUMS -> {
                                         val albumsLazyPagingItems = libraryViewModel.albumsPagingFlow.collectAsLazyPagingItems()
@@ -2037,20 +2086,6 @@ fun LibraryScreen(
                 clearResolvedCategorySelection()
                 showMultiSelectionSheet = false
             },
-            onDownloadAll = {
-                val cloudSongCount = CloudOfflineRepository.downloadCandidates(selectedSongs).size
-                cloudDownloadsViewModel.downloadSelected(selectedSongs)
-                multiSelectionState.clearSelection()
-                clearResolvedCategorySelection()
-                playerViewModel.sendToast(
-                    context.resources.getQuantityString(
-                        R.plurals.cloud_download_selected_started,
-                        cloudSongCount,
-                        cloudSongCount
-                    )
-                )
-                showMultiSelectionSheet = false
-            },
             onDeleteAll = { deleteActivity, onComplete ->
                 playerViewModel.deleteSelectedFromDevice(deleteActivity, selectedSongs) {
                     clearResolvedCategorySelection()
@@ -2318,8 +2353,6 @@ private fun LibraryInlineSyncIndicator(
                 stringResource(R.string.library_background_sync_lyrics)
             SyncProgress.SyncPhase.CLEANING_CACHE ->
                 stringResource(R.string.library_background_sync_cache)
-            SyncProgress.SyncPhase.SYNCING_CLOUD ->
-                stringResource(R.string.library_background_sync_cloud)
             else ->
                 stringResource(R.string.sync_in_progress)
         }
@@ -2395,7 +2428,6 @@ private fun LibrarySyncOverlay(syncManager: com.lostf1sh.pixelplayeross.data.wor
  * and letter spacing, so long translations still fit on one line. Tapping opens the tab switcher,
  * swiping horizontally moves between tabs.
  */
-@OptIn(ExperimentalTextApi::class)
 @Composable
 private fun LibraryNavigationCompactTitle(
     modifier: Modifier = Modifier,
@@ -2412,7 +2444,6 @@ private fun LibraryNavigationCompactTitle(
     val textMeasurer = rememberTextMeasurer()
     var availableWidthPx by remember { mutableIntStateOf(0) }
 
-    val rondValue = 46f
 
     Box(
         modifier = modifier
@@ -2458,20 +2489,8 @@ private fun LibraryNavigationCompactTitle(
 
         val baseTextStyle = remember {
             TextStyle(
-                fontFamily = FontFamily(
-                    Font(
-                        resId = R.font.gflex_variable,
-                        variationSettings = FontVariation.Settings(
-                            FontVariation.weight(800),
-                            FontVariation.width(LibraryCompactTitleWidthMax),
-                            FontVariation.slant(-10f),
-                            FontVariation.Setting("ROND", rondValue),
-                            FontVariation.Setting("XTRA", 520f),
-                            FontVariation.Setting("YOPQ", 90f),
-                            FontVariation.Setting("YTLC", 505f)
-                        )
-                    )
-                ),
+                fontFamily = FontFamily.Default,
+                fontWeight = FontWeight(800),
                 fontSize = 40.sp,
                 lineHeight = 40.sp,
                 letterSpacing = (-0.2).sp,
@@ -2481,7 +2500,7 @@ private fun LibraryNavigationCompactTitle(
                     trim = LineHeightStyle.Trim.None
                 )
             )
-        }.withInterfaceFont()
+        }
 
         val idealTextWidth = remember(displayedTitle, baseTextStyle) {
             with(density) {
@@ -2507,17 +2526,6 @@ private fun LibraryNavigationCompactTitle(
         // before the text has actually run out of room.
         val conservativeRatio = (widthCompressionRatio * 0.9f).coerceIn(0f, 1f)
 
-        val targetWidthAxis = if (conservativeRatio >= 0.3f) {
-            LibraryCompactTitleWidthMin +
-                    (LibraryCompactTitleWidthMax - LibraryCompactTitleWidthMin) *
-                    ((conservativeRatio - 0.3f) / 0.7f)
-        } else {
-            LibraryCompactTitleWidthMin
-        }
-        val animatedWidthAxis by animateFloatAsState(
-            targetValue = targetWidthAxis,
-            label = "LibraryHeaderTitleWidthAxis"
-        )
 
         val targetWeight = remember(conservativeRatio) {
             if (conservativeRatio < 0.3f) {
@@ -2559,27 +2567,14 @@ private fun LibraryNavigationCompactTitle(
 
         val titleColor = MaterialTheme.colorScheme.onPrimaryContainer
         val finalTextStyle = remember(
-            animatedWidthAxis,
             targetFontSize,
             targetLetterSpacing,
             targetWeight,
             titleColor
         ) {
             TextStyle(
-                fontFamily = FontFamily(
-                    Font(
-                        resId = R.font.gflex_variable,
-                        variationSettings = FontVariation.Settings(
-                            FontVariation.weight(targetWeight),
-                            FontVariation.width(animatedWidthAxis.coerceAtLeast(1f)),
-                            FontVariation.slant(-10f),
-                            FontVariation.Setting("ROND", rondValue),
-                            FontVariation.Setting("XTRA", 520f),
-                            FontVariation.Setting("YOPQ", 90f),
-                            FontVariation.Setting("YTLC", 505f)
-                        )
-                    )
-                ),
+                fontFamily = FontFamily.Default,
+                fontWeight = FontWeight(targetWeight),
                 fontSize = targetFontSize,
                 lineHeight = targetFontSize,
                 letterSpacing = targetLetterSpacing,
@@ -2590,7 +2585,7 @@ private fun LibraryNavigationCompactTitle(
                     trim = LineHeightStyle.Trim.None
                 )
             )
-        }.withInterfaceFont()
+        }
 
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer,
@@ -2645,8 +2640,6 @@ private fun LibraryNavigationCompactTitle(
     }
 }
 
-private const val LibraryCompactTitleWidthMin = 1f
-private const val LibraryCompactTitleWidthMax = 100f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -3960,7 +3953,7 @@ fun AlbumListItem(
 
                             Text(
                                 album.title,
-                                style = variableTextStyle.copy(fontSize = 22.sp).withInterfaceFont(),
+                                style = variableTextStyle.copy(fontSize = 22.sp),
                                 color = onGradientColor,
                                 modifier = Modifier.albumTitleMarquee(animateTitle),
                                 maxLines = 1,

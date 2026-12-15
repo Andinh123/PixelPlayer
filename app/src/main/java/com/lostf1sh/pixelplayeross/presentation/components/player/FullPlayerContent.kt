@@ -371,6 +371,8 @@ fun FullPlayerContent(
         }
     }
 
+    val latestOnLyricsClick by rememberUpdatedState(onLyricsClick)
+
     if (showFetchLyricsDialog) {
         MaterialTheme(
             colorScheme = LocalMaterialTheme.current,
@@ -617,10 +619,15 @@ fun FullPlayerContent(
             isShuffleEnabledProvider = isShuffleEnabledProvider,
             shuffleTransitionInProgress = shuffleTransitionInProgress,
             repeatModeProvider = repeatModeProvider,
-            isFavoriteProvider = isFavoriteProvider,
             onShuffleToggle = onShuffleToggle,
             onRepeatToggle = onRepeatToggle,
-            onFavoriteToggle = onFavoriteToggle
+            onQueueClick = {
+                if (isFoldableTwoPane) {
+                    foldableRightPane = if (foldableRightPane == FoldableRightPane.QUEUE) null else FoldableRightPane.QUEUE
+                } else {
+                    onSongMetadataQueueClick()
+                }
+            }
         )
     }
 
@@ -675,7 +682,8 @@ fun FullPlayerContent(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.safeDrawing,
         modifier = Modifier.pointerInput(currentSheetState, queueGestureBottomExclusionPx) {
-            val queueDragActivationThresholdPx = 4.dp.toPx()
+            val swipeActivationThresholdPx = 4.dp.toPx()
+            val swipeDistanceThresholdPx = 72.dp.toPx()
             val quickFlickVelocityThreshold = -520f
 
             awaitEachGesture {
@@ -692,36 +700,21 @@ fun FullPlayerContent(
                     return@awaitEachGesture
                 }
 
-                var dragConsumedByQueue = false
+                var isSwipingUp = false
                 val velocityTracker = VelocityTracker()
                 var totalDrag = 0f
                 velocityTracker.addPosition(down.uptimeMillis, down.position)
 
                 drag(down.id) { change ->
-                    val dragAmount = change.positionChange().y
-                    totalDrag += dragAmount
+                    totalDrag += change.positionChange().y
                     velocityTracker.addPosition(change.uptimeMillis, change.position)
-                    val isDraggingUp = totalDrag < -queueDragActivationThresholdPx
-
-                    if (!isFoldableTwoPane && isDraggingUp && !dragConsumedByQueue) {
-                        dragConsumedByQueue = true
-                        onQueueDragStart()
-                    }
-
-                    if (dragConsumedByQueue) {
-                        change.consume()
-                        onQueueDrag(dragAmount)
-                    }
+                    if (totalDrag < -swipeActivationThresholdPx) isSwipingUp = true
+                    if (isSwipingUp) change.consume()
                 }
 
-                val velocity = velocityTracker.calculateVelocity().y
-                if (dragConsumedByQueue) {
-                    onQueueRelease(totalDrag, velocity)
-                } else if (
-                    totalDrag < -(queueDragActivationThresholdPx * 2f) &&
-                    velocity < quickFlickVelocityThreshold
-                ) {
-                    onQueueRelease(totalDrag, velocity)
+                val isFlick = velocityTracker.calculateVelocity().y < quickFlickVelocityThreshold
+                if (isSwipingUp && (totalDrag < -swipeDistanceThresholdPx || (totalDrag < 0f && isFlick))) {
+                    latestOnLyricsClick()
                 }
             }
         },
@@ -1189,10 +1182,9 @@ private fun FullPlayerControlsSection(
     isShuffleEnabledProvider: () -> Boolean,
     shuffleTransitionInProgress: Boolean,
     repeatModeProvider: () -> Int,
-    isFavoriteProvider: () -> Boolean,
     onShuffleToggle: () -> Unit,
     onRepeatToggle: () -> Unit,
-    onFavoriteToggle: () -> Unit
+    onQueueClick: () -> Unit
 ) {
     val stableControlAnimationSpec = remember {
         tween<Float>(durationMillis = 240, easing = FastOutSlowInEasing)
@@ -1253,10 +1245,9 @@ private fun FullPlayerControlsSection(
                 isShuffleEnabled = isShuffleEnabledProvider(),
                 isShuffleTransitionInProgress = shuffleTransitionInProgress,
                 repeatMode = repeatModeProvider(),
-                isFavoriteProvider = isFavoriteProvider,
                 onShuffleToggle = onShuffleToggle,
                 onRepeatToggle = onRepeatToggle,
-                onFavoriteToggle = onFavoriteToggle
+                onQueueClick = onQueueClick
             )
         }
     }
@@ -1757,31 +1748,7 @@ private fun SongMetadataDisplaySection(
                         .size(height = 42.dp, width = 50.dp)
                         .clip(
                             RoundedCornerShape(
-                                topStart = 50.dp,
-                                topEnd = 6.dp,
-                                bottomStart = 50.dp,
-                                bottomEnd = 6.dp
-                            )
-                        )
-                        .background(chipColor)
-                        .clickable { onClickLyrics() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.rounded_lyrics_24),
-                        contentDescription = stringResource(R.string.presentation_batch_g_player_cd_lyrics),
-                        tint = chipContentColor
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(height = 42.dp, width = 50.dp)
-                        .clip(
-                            RoundedCornerShape(
-                                topStart = 6.dp,
-                                topEnd = 50.dp,
-                                bottomStart = 6.dp,
-                                bottomEnd = 50.dp
+                                50.dp
                             )
                         )
                         .background(chipColor)
@@ -1794,21 +1761,6 @@ private fun SongMetadataDisplaySection(
                         tint = chipContentColor
                     )
                 }
-            }
-        } else {
-            FilledIconButton(
-                modifier = Modifier
-                    .size(width = 48.dp, height = 48.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = if (isLyricsActive) chipContentColor else chipColor,
-                    contentColor = if (isLyricsActive) chipColor else chipContentColor
-                ),
-                onClick = onClickLyrics,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.rounded_lyrics_24),
-                    contentDescription = stringResource(R.string.presentation_batch_g_player_cd_lyrics)
-                )
             }
         }
     }
@@ -2728,12 +2680,10 @@ private fun BottomToggleRow(
     isShuffleEnabled: Boolean,
     isShuffleTransitionInProgress: Boolean,
     repeatMode: Int,
-    isFavoriteProvider: () -> Boolean,
     onShuffleToggle: () -> Unit,
     onRepeatToggle: () -> Unit,
-    onFavoriteToggle: () -> Unit
+    onQueueClick: () -> Unit
 ) {
-    val isFavorite = isFavoriteProvider()
     val rowCorners = 60.dp
     val inactiveBg = LocalMaterialTheme.current.onSurface.copy(alpha = 0.07f)
     val inactiveContentColor = LocalMaterialTheme.current.onSurface
@@ -2809,15 +2759,15 @@ private fun BottomToggleRow(
             )
             ToggleSegmentButton(
                 modifier = commonModifier,
-                active = isFavorite,
+                active = false,
                 activeColor = LocalMaterialTheme.current.tertiaryFixed,
                 activeCornerRadius = rowCorners,
                 activeContentColor = LocalMaterialTheme.current.onTertiaryFixed,
                 inactiveColor = inactiveBg,
                 inactiveContentColor = inactiveContentColor,
-                onClick = onFavoriteToggle,
-                iconId = if (isFavorite) R.drawable.round_favorite_24 else R.drawable.rounded_favorite_24,
-                contentDesc = stringResource(R.string.cd_favorite)
+                onClick = onQueueClick,
+                iconId = R.drawable.rounded_queue_music_24,
+                contentDesc = stringResource(R.string.presentation_batch_g_player_cd_queue)
             )
         }
     }

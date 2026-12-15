@@ -109,7 +109,6 @@
     <string name="song_info_tone_alarm_label">闹钟音</string>
     <string name="song_info_ringtone_permission_prompt">请开启修改系统设置权限，返回 PixelPlayerOSS 自动完成设置。</string>
     <string name="song_info_ringtone_permission_missing">未授予修改系统设置权限。</string>
-    <string name="song_info_ringtone_local_only">仅本地歌曲可以设置为铃声。</string>
     <string name="song_info_ringtone_missing_file">无法处理该音频文件作为铃声。</string>
     <string name="song_info_ringtone_failed">设置铃声失败：%1$s</string>
     <string name="song_info_label_duration">时长</string>
@@ -119,7 +118,6 @@
     <string name="cd_album_icon">专辑</string>
     <string name="cd_artist_icon">艺术家</string>
     <string name="cd_audio_format_icon">音频格式</string>
-    <string name="cd_provider_icon">来源</string>
     <string name="cd_file_icon">文件</string>
     <string name="cd_edit_song_metadata">编辑歌曲元数据</string>
     <string name="cd_remove_from_favorites">取消收藏</string>

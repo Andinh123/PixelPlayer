@@ -9,6 +9,7 @@ import com.lostf1sh.pixelplayeross.data.database.SongEntity
 import com.lostf1sh.pixelplayeross.data.preferences.ListenBrainzPreferencesRepository
 import com.lostf1sh.pixelplayeross.di.AppScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
@@ -22,8 +23,7 @@ import javax.inject.Singleton
  * threshold is evaluated synchronously (cheap math, safe inside the tracker's synchronized
  * finalize), everything else — song resolution, toggle check, queue insert — runs on [scope].
  *
- * The ListenBrainz threshold is deliberately independent of the tracker's own stats floor, and
- * of the Subsonic scrobble in MusicService (which fires on raw track-end with no threshold).
+ * The ListenBrainz threshold is deliberately independent of the tracker's own stats floor.
  */
 @Singleton
 class ScrobbleManager @Inject constructor(
@@ -95,7 +95,7 @@ class ScrobbleManager @Inject constructor(
                 releaseName = song.albumName.takeIf { it.isNotBlank() },
                 durationMs = song.duration.takeIf { it > 0 },
                 recordingMbid = song.mbRecordingId,
-                source = ListenBrainzSource.fromSourceType(song.sourceType),
+                source = ListenBrainzSource.LOCAL,
                 createdAtMs = System.currentTimeMillis()
             )
         )
@@ -107,14 +107,13 @@ class ScrobbleManager @Inject constructor(
 
     /**
      * Resolves the song, or null when it no longer exists, lacks the metadata ListenBrainz
-     * requires, or its playback source's scrobble toggle is off.
+     * requires, or scrobbling is switched off.
      */
     private suspend fun resolveAdmittedSong(songId: String): SongEntity? {
         val id = songId.toLongOrNull() ?: return null
         val song = musicDao.getSongByIdOnce(id) ?: return null
         if (song.title.isBlank() || song.artistName.isBlank()) return null
-        val source = ListenBrainzSource.fromSourceType(song.sourceType)
-        if (!listenBrainzPreferences.isSourceEnabled(source)) return null
+        if (!listenBrainzPreferences.scrobbleLocalFlow.first()) return null
         return song
     }
 

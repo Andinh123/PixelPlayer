@@ -1,5 +1,7 @@
 package com.lostf1sh.pixelplayeross.data.repository
 
+import kotlinx.coroutines.withTimeoutOrNull
+import com.lostf1sh.pixelplayeross.data.network.lyrics.FallbackLyricsSource
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -56,8 +58,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
-private val EMBEDDED_LYRICS_KEYS = listOf("LYRICS", "SYNCEDLYRICS", "TTML", "UNSYNCEDLYRICS")
-
 private fun Lyrics.isValid(): Boolean = !synced.isNullOrEmpty() || !plain.isNullOrEmpty()
 
 private const val REPLACEMENT_CHARACTER = '\uFFFD'
@@ -78,25 +78,6 @@ private fun SyncedLine.containsReplacementCharacter(): Boolean =
             REPLACEMENT_CHARACTER in backing.text ||
                 backing.words.orEmpty().any { REPLACEMENT_CHARACTER in it.word }
         } == true
-
-internal fun parseBestEmbeddedLyricsField(propertyMap: Map<String, Array<String>>?): Lyrics? {
-    var firstPlainLyrics: Lyrics? = null
-
-    EMBEDDED_LYRICS_KEYS.forEach { key ->
-        propertyMap?.get(key).orEmpty().forEach { field ->
-            if (field.isBlank()) return@forEach
-
-            val parsedLyrics = LyricsUtils.parseLyrics(field)
-            if (!parsedLyrics.isValid()) return@forEach
-
-            val localLyrics = parsedLyrics.copy(areFromRemote = false)
-            if (!localLyrics.synced.isNullOrEmpty()) return localLyrics
-            if (firstPlainLyrics == null) firstPlainLyrics = localLyrics
-        }
-    }
-
-    return firstPlainLyrics
-}
 
 /**
  * LyricsData for JSON disk cache (matches Rhythm's format)
@@ -138,7 +119,8 @@ class LyricsRepositoryImpl @Inject constructor(
     private val lrcLibApiService: LrcLibApiService,
     private val lyricsDao: com.lostf1sh.pixelplayeross.data.database.LyricsDao,
     private val okHttpClient: OkHttpClient,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val fallbackLyrics: FallbackLyricsSource? = null
 ) : LyricsRepository {
 
 
@@ -150,6 +132,7 @@ class LyricsRepositoryImpl @Inject constructor(
         private const val LRCLIB_MIN_DELAY = 100L
         private const val MAX_CALLS_PER_MINUTE = 30
         private const val NETWORK_RETRY_ATTEMPTS = 3
+        private const val TIMED_LOOKUP_LIMIT_MS = 10_000L
         private const val NETWORK_RETRY_INITIAL_DELAY_MS = 500L
 
         private val BRACKETED_QUALIFIER_REGEX = Regex("""[\(\[\{\uFF08\uFF3B\uFF5B\u3010\u300E\u300C\u3014\u3008\u300A]([^)\]\}\uFF09\uFF3D\uFF5D\u3011\u300F\u300D\u3015\u3009\u300B]*)[\)\]\}\uFF09\uFF3D\uFF5D\u3011\u300F\u300D\u3015\u3009\u300B]""")
@@ -186,8 +169,23 @@ class LyricsRepositoryImpl @Inject constructor(
             "clean",
             "mono",
             "stereo",
+            "official",
             "official audio",
-            "official video"
+            "official video",
+            "official music video",
+            "official lyric video",
+            "official visualizer",
+            "audio",
+            "video",
+            "music video",
+            "lyric video",
+            "lyrics",
+            "visualizer",
+            "subtitled",
+            "mv",
+            "hd",
+            "hq",
+            "4k"
         )
         private val UNKNOWN_ARTISTS = setOf(
             "",
@@ -218,15 +216,20 @@ class LyricsRepositoryImpl @Inject constructor(
 
     private val gson = Gson()
 
+    /** Songs whose untimed lyrics were already looked up elsewhere since the app was started. */
+    private val timedLookups = ConcurrentHashMap.newKeySet<String>()
+
     private suspend fun isExternalLyricsEnabled(): Boolean =
         userPreferencesRepository.externalLyricsEnabledFlow.first()
 
     /**
-     * Executes multiple remote search strategies in parallel and returns the first non-empty result set.
-     * This keeps search responsive while preserving the existing "first useful strategy wins" behavior.
+     * Executes multiple remote search strategies in parallel and returns the first result set that
+     * [isUseful], or everything that was found when none is. Finding only other songs is no reason
+     * to give up on the strategies that are still running.
      */
     private suspend fun runSearchStrategiesFast(
-        strategies: List<RemoteSearchStrategy>
+        strategies: List<RemoteSearchStrategy>,
+        isUseful: (List<LrcLibResponse>) -> Boolean = { it.isNotEmpty() }
     ): List<LrcLibResponse> = coroutineScope {
         if (strategies.isEmpty()) return@coroutineScope emptyList()
 
@@ -254,9 +257,11 @@ class LyricsRepositoryImpl @Inject constructor(
             }
         }
 
+        val others = mutableListOf<LrcLibResponse>()
         repeat(strategies.size) {
             val batch = channel.receive()
-            if (batch.responses.isNotEmpty()) {
+            others += batch.responses
+            if (isUseful(batch.responses)) {
                 Timber.tag(TAG).d("Fast search hit from strategy: ${batch.strategyName} (${batch.responses.size} results)")
                 jobs.forEach { it.cancel() }
                 channel.close()
@@ -265,7 +270,61 @@ class LyricsRepositoryImpl @Inject constructor(
         }
 
         channel.close()
-        emptyList()
+        others.distinctBy { it.id }
+    }
+
+    /** What the other providers have for [song], the best match first. Untimed lyrics are the last resort. */
+    private suspend fun findElsewhere(
+        song: Song,
+        mode: RemoteLyricsMatchMode,
+        timedOnly: Boolean
+    ): List<LrcLibResponse> {
+        val source = fallbackLyrics ?: return emptyList()
+        val title = song.title.replace(BRACKETED_QUALIFIER_REGEX, "").trim().ifEmpty { song.title.trim() }
+        val artist = song.displayArtist.split(',', ';').first().trim().takeUnless(::isUnknownArtist).orEmpty()
+        val matches = rankRemoteLyricsMatches(song, source.search(title, artist), mode).map { it.response }
+        val (timed, plain) = matches.partition(::hasSyncedLyrics)
+        return when {
+            timedOnly -> timed
+            matches.isNotEmpty() -> timed + plain
+            else -> rankRemoteLyricsMatches(
+                song, source.searchPlain(title, artist, song.duration / 1000.0), mode
+            ).map { it.response }
+        }
+    }
+
+    /** Parses lyrics that were found online, and keeps them for next time. */
+    private suspend fun keepRemoteLyrics(song: Song, response: LrcLibResponse): Lyrics? {
+        val rawLyrics = response.preferredLyricsContent() ?: return null
+        val lyrics = LyricsUtils.parseLyrics(rawLyrics).copy(areFromRemote = true)
+        if (!lyrics.isValid()) return null
+        // Ids that aren't numbers are in the JSON cache only.
+        song.id.toLongOrNull()?.let { songId ->
+            lyricsDao.insert(
+                com.lostf1sh.pixelplayeross.data.database.LyricsEntity(
+                    songId = songId,
+                    content = rawLyrics,
+                    isSynced = !lyrics.synced.isNullOrEmpty(),
+                    source = "remote"
+                )
+            )
+        }
+        return lyrics
+    }
+
+    /**
+     * Timed lyrics to replace [stored], when those are untimed and were fetched automatically.
+     * Lyrics the user picked, typed or imported are never replaced.
+     */
+    private suspend fun findTimedReplacement(song: Song, stored: Lyrics, rawLyrics: String): Lyrics? {
+        if (fallbackLyrics == null || !stored.synced.isNullOrEmpty()) return null
+        val saved = song.id.toLongOrNull()?.let { lyricsDao.getLyrics(it) } ?: return null
+        if (saved.source != "remote" || saved.content.trim() != rawLyrics.trim()) return null
+        if (!isExternalLyricsEnabled() || !timedLookups.add(song.id)) return null
+        val timed = withTimeoutOrNull(TIMED_LOOKUP_LIMIT_MS) {
+            findElsewhere(song, RemoteLyricsMatchMode.AUTOMATIC, timedOnly = true).firstOrNull()
+        } ?: return null
+        return keepRemoteLyrics(song, timed)?.also { saveLocalLyricsJson(song, it) }
     }
 
     private suspend fun <T> withNetworkRetry(
@@ -370,13 +429,13 @@ class LyricsRepositoryImpl @Inject constructor(
 
         if (!forceRefresh) {
             loadStoredLyrics(song, cacheKey, includeMemoryCache = false)?.let { (storedLyrics, rawLyrics) ->
-                // A copy damaged by an old build yields to a clean embedded tag or .lrc file, but
+                // A copy damaged by an old build yields to a clean .lrc file, but
                 // is still shown when there is none: it never starts a remote search that could
                 // replace lyrics the user picked.
                 val lyrics = if (rawLyrics.contains(REPLACEMENT_CHARACTER)) {
-                    findCleanLocalLyrics(song, sourcePreference) ?: storedLyrics
+                    findCleanLocalLyrics(song) ?: storedLyrics
                 } else {
-                    storedLyrics
+                    findTimedReplacement(song, storedLyrics, rawLyrics) ?: storedLyrics
                 }
                 lyricsCache.put(cacheKey, lyrics)
                 Timber.tag(TAG).d("===== RETURNING STORED LYRICS WITHOUT REMOTE FETCH =====")
@@ -386,23 +445,15 @@ class LyricsRepositoryImpl @Inject constructor(
 
         val remoteLyricsEnabled = isExternalLyricsEnabled()
         val fetchFromApi: Pair<String, suspend () -> Lyrics?> = "API" to { fetchLyricsFromAPI(song) }
-        val fetchFromEmbedded: Pair<String, suspend () -> Lyrics?> = "Embedded" to { loadEmbeddedLyricsFromMetadata(song) }
         val fetchFromLocal: Pair<String, suspend () -> Lyrics?> = "Local" to { findLocalLyricsFile(song) }
 
         val sourceFetchers = when (sourcePreference) {
             LyricsSourcePreference.API_FIRST -> buildList {
                 if (remoteLyricsEnabled) add(fetchFromApi)
-                add(fetchFromEmbedded)
-                add(fetchFromLocal)
-            }
-            LyricsSourcePreference.EMBEDDED_FIRST -> buildList {
-                add(fetchFromEmbedded)
-                if (remoteLyricsEnabled) add(fetchFromApi)
                 add(fetchFromLocal)
             }
             LyricsSourcePreference.LOCAL_FIRST -> buildList {
                 add(fetchFromLocal)
-                add(fetchFromEmbedded)
                 if (remoteLyricsEnabled) add(fetchFromApi)
             }
         }
@@ -501,9 +552,12 @@ class LyricsRepositoryImpl @Inject constructor(
                 }
             }
 
-            var results = runSearchStrategiesFast(searchStrategies)
+            fun matching(responses: List<LrcLibResponse>) =
+                rankRemoteLyricsMatches(song, responses, RemoteLyricsMatchMode.AUTOMATIC).map { it.response }
 
-            if (results.isEmpty()) {
+            var results = runSearchStrategiesFast(searchStrategies) { matching(it).isNotEmpty() }
+
+            if (matching(results).isEmpty()) {
                  // Include common CJK/Unicode separators: \uFF0D (fullwidth hyphen-minus), \u00B7 (middle dot), \u30FB (katakana middle dot)
                  val separators = charArrayOf('-', ',', '(', ')', ':', '\uFF0D', '\u00B7', '\u30FB')
                  val index = cleanTitle.indexOfAny(separators)
@@ -523,47 +577,12 @@ class LyricsRepositoryImpl @Inject constructor(
                  }
             }
 
-            if (results.isEmpty()) {
-                Timber.tag(TAG).d("No results from LRCLIB API")
-                return@withContext null
-            }
+            val matches = matching(results)
+            val bestMatch = matches.firstOrNull(::hasSyncedLyrics)
+                ?: findElsewhere(song, RemoteLyricsMatchMode.AUTOMATIC, timedOnly = matches.isNotEmpty()).firstOrNull()
+                ?: matches.firstOrNull()
 
-            val bestMatch = rankRemoteLyricsMatches(
-                song = song,
-                responses = results,
-                mode = RemoteLyricsMatchMode.AUTOMATIC
-            ).firstOrNull()?.response
-
-            if (bestMatch != null) {
-                val rawLyrics = bestMatch.preferredLyricsContent()
-                if (!rawLyrics.isNullOrBlank()) {
-                    val parsedLyrics = LyricsUtils.parseLyrics(rawLyrics).copy(areFromRemote = true)
-                    if (parsedLyrics.isValid()) {
-                        Timber.tag(TAG).d(
-                            "LRCLIB lyrics found - Word synced: ${!bestMatch.lyricsfile.isNullOrBlank()}, " +
-                                "Synced: ${bestMatch.hasSyncedContent}, " +
-                                "Plain: ${!bestMatch.plainLyrics.isNullOrBlank()}"
-                        )
-                        
-                        try {
-                            lyricsDao.insert(
-                                com.lostf1sh.pixelplayeross.data.database.LyricsEntity(
-                                    songId = song.id.toLong(),
-                                    content = rawLyrics,
-                                    isSynced = !parsedLyrics.synced.isNullOrEmpty(),
-                                    source = "remote"
-                                )
-                            )
-                        } catch (e: NumberFormatException) {
-                            Timber.tag(TAG).w("Skipping database save for non-numeric song ID: ${song.id}. Lyrics will be cached in JSON.")
-                        }
-                        
-                        return@withContext parsedLyrics
-                    }
-                }
-            }
-
-            return@withContext null
+            return@withContext bestMatch?.let { keepRemoteLyrics(song, it) }
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "LRCLIB lyrics fetch failed: ${e.message}")
             return@withContext null
@@ -1013,41 +1032,6 @@ class LyricsRepositoryImpl @Inject constructor(
         return false
     }
 
-    /**
-     * Load embedded lyrics from audio file metadata
-     */
-    private suspend fun loadEmbeddedLyricsFromMetadata(song: Song): Lyrics? = withContext(Dispatchers.IO) {
-        if (song.contentUriString.isEmpty()) {
-            return@withContext null
-        }
-
-        return@withContext try {
-            val uri = song.contentUriString.toUri()
-            val tempFile = createTempFileFromUri(uri)
-            if (tempFile == null) {
-                LogUtils.w(this@LyricsRepositoryImpl, "Could not create temp file from URI: ${song.contentUriString}")
-                return@withContext null
-            }
-
-            try {
-                ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-                    val metadata = TagLib.getMetadata(fd.detachFd())
-                    val propertyMap = metadata?.propertyMap
-                    val parsedLyrics = parseBestEmbeddedLyricsField(propertyMap)
-                    if (parsedLyrics != null) {
-                        Timber.tag(TAG).d("===== FOUND EMBEDDED LYRICS =====")
-                    }
-                    parsedLyrics
-                }
-            } finally {
-                tempFile.delete()
-            }
-        } catch (e: Exception) {
-            LogUtils.e(this@LyricsRepositoryImpl, e, "Error reading lyrics from file metadata")
-            null
-        }
-    }
-
     private suspend fun loadStoredLyrics(
         song: Song,
         cacheKey: String,
@@ -1099,32 +1083,12 @@ class LyricsRepositoryImpl @Inject constructor(
         damagedCopy
     }
 
-    /**
-     * A clean copy of the lyrics from the song's own tag or `.lrc` file, read in the user's
-     * source order, to stand in for a stored copy damaged into U+FFFD.
-     */
-    private suspend fun findCleanLocalLyrics(
-        song: Song,
-        sourcePreference: LyricsSourcePreference
-    ): Lyrics? {
-        val localFetchers: List<suspend () -> Lyrics?> =
-            if (sourcePreference == LyricsSourcePreference.LOCAL_FIRST) {
-                listOf({ findLocalLyricsFile(song) }, { loadEmbeddedLyricsFromMetadata(song) })
-            } else {
-                listOf({ loadEmbeddedLyricsFromMetadata(song) }, { findLocalLyricsFile(song) })
-            }
-        for (fetcher in localFetchers) {
-            val lyrics = try {
-                fetcher()
-            } catch (e: Exception) {
-                Timber.tag(TAG).w("Error reading local lyrics: ${e.message}")
-                null
-            }
-            if (lyrics != null && lyrics.isValid() && !lyrics.containsReplacementCharacter()) {
-                return lyrics
-            }
-        }
-        return null
+    /** Lyrics from the song's `.lrc` file, to stand in for a stored copy damaged into U+FFFD. */
+    private suspend fun findCleanLocalLyrics(song: Song): Lyrics? = try {
+        findLocalLyricsFile(song)?.takeIf { it.isValid() && !it.containsReplacementCharacter() }
+    } catch (e: Exception) {
+        Timber.tag(TAG).w("Error reading local lyrics: ${e.message}")
+        null
     }
 
     private fun parseStoredLyrics(rawLyrics: String): Lyrics? {
@@ -1160,11 +1124,13 @@ class LyricsRepositoryImpl @Inject constructor(
             LogUtils.d(this@LyricsRepositoryImpl, "Fetching lyrics from remote for: ${song.title}")
 
             val cacheKey = generateCacheKey(song.id)
-            loadStoredLyrics(song, cacheKey, includeMemoryCache = true)?.let { stored ->
+            // Untimed lyrics are no reason not to look for timed ones, but nothing less replaces them.
+            val stored = loadStoredLyrics(song, cacheKey, includeMemoryCache = true)
+            if (stored != null && !stored.first.synced.isNullOrEmpty()) {
                 lyricsCache.put(cacheKey, stored.first)
                 LogUtils.d(
                     this@LyricsRepositoryImpl,
-                    "Skipping remote lyrics fetch because stored lyrics already exist for: ${song.title}"
+                    "Skipping remote lyrics fetch because timed lyrics already exist for: ${song.title}"
                 )
                 return@withContext Result.success(stored)
             }
@@ -1173,11 +1139,14 @@ class LyricsRepositoryImpl @Inject constructor(
                 return@withContext Result.failure(LyricsException(context.getString(R.string.lyrics_remote_disabled)))
             }
 
-            val searchResult = searchRemote(song)
+            val searchResult = searchRemote(song, everywhere = false)
             if (searchResult.isSuccess) {
                 val (_, results) = searchResult.getOrThrow()
                 if (results.isNotEmpty()) {
                     val best = results.first()
+                    if (stored != null && best.lyrics.synced.isNullOrEmpty()) {
+                        return@withContext Result.success(stored)
+                    }
                     val rawLyricsToSave = best.rawLyrics
 
                     try {
@@ -1200,6 +1169,8 @@ class LyricsRepositoryImpl @Inject constructor(
                     return@withContext Result.success(Pair(best.lyrics, rawLyricsToSave))
                 }
             }
+
+            if (stored != null) return@withContext Result.success(stored)
 
             val response = withNetworkRetry(operationName = "lrclib_get_lyrics") {
                 lrcLibApiService.getLyrics(
@@ -1257,7 +1228,13 @@ class LyricsRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun searchRemote(song: Song): Result<Pair<String, List<LyricsSearchResult>>> = withContext(Dispatchers.IO) {
+    override suspend fun searchRemote(song: Song) = searchRemote(song, everywhere = true)
+
+    /** @param everywhere asks all providers, for the user to choose from, also when LRCLIB has timed lyrics. */
+    private suspend fun searchRemote(
+        song: Song,
+        everywhere: Boolean
+    ): Result<Pair<String, List<LyricsSearchResult>>> = withContext(Dispatchers.IO) {
         try {
             if (!isExternalLyricsEnabled()) {
                 return@withContext Result.failure(LyricsException(context.getString(R.string.lyrics_remote_disabled)))
@@ -1293,16 +1270,20 @@ class LyricsRepositoryImpl @Inject constructor(
                 })
             }
 
-            val uniqueResults = runSearchStrategiesFast(strategies)
+            fun matching(responses: List<LrcLibResponse>) =
+                rankRemoteLyricsMatches(song, responses, RemoteLyricsMatchMode.CANDIDATE).map { it.response }
 
-            if (uniqueResults.isNotEmpty()) {
-                val rankedMatches = rankRemoteLyricsMatches(
-                    song = song,
-                    responses = uniqueResults,
-                    mode = RemoteLyricsMatchMode.CANDIDATE
-                )
-                val results = rankedMatches.mapNotNull { match ->
-                    val response = match.response
+            val matches = matching(runSearchStrategiesFast(strategies) { matching(it).isNotEmpty() })
+            val (timed, plain) = matches.partition(::hasSyncedLyrics)
+            val elsewhere = if (timed.isEmpty() || everywhere) {
+                findElsewhere(song, RemoteLyricsMatchMode.CANDIDATE, timedOnly = matches.isNotEmpty())
+            } else {
+                emptyList()
+            }
+            val candidates = timed + elsewhere + plain
+
+            if (candidates.isNotEmpty()) {
+                val results = candidates.mapNotNull { response ->
                     val rawLyrics = response.preferredLyricsContent() ?: return@mapNotNull null
                     val parsedLyrics = LyricsUtils.parseLyrics(rawLyrics).copy(areFromRemote = true)
                     if (!parsedLyrics.isValid()) {
@@ -1364,7 +1345,10 @@ class LyricsRepositoryImpl @Inject constructor(
                 }
             }
 
-            val responses = runSearchStrategiesFast(strategies)
+            val responses = coroutineScope {
+                val elsewhere = async { fallbackLyrics?.search(cleanTitle, cleanArtist.orEmpty()).orEmpty() }
+                runSearchStrategiesFast(strategies) + elsewhere.await()
+            }
 
             if (responses.isEmpty()) {
                 return@withContext Result.failure(NoLyricsFoundException(query))

@@ -6,7 +6,6 @@
     <string name="audio_bookmarks_clear_filter">Clear filter</string>
     <string name="audio_bookmarks_name_label">Bookmark name</string>
     <string name="audio_bookmarks_actions">Bookmark actions</string>
-    <string name="audio_bookmarks_title">Bookmarks</string>
     <string name="audio_bookmarks_cd_open">Audio bookmarks</string>
     <string name="audio_bookmarks_cd_add">Save bookmark</string>
     <string name="audio_bookmarks_selected_count">%1$d selected</string>
@@ -69,9 +68,9 @@
     <string name="setup_theme_footer">You can change this later in Settings &gt; Appearance &gt; App Theme.</string>
     <string name="setup_recommended">Recommended</string>
     <string name="setup_external_services_title">Optional Online Services</string>
-    <string name="setup_external_services_subtitle">PixelPlayerOSS works offline by default. Enable only the lookups you want.</string>
-    <string name="setup_external_lyrics_title">Online lyrics from LRCLIB</string>
-    <string name="setup_external_lyrics_description">Search lrclib.net when local or embedded lyrics are missing.</string>
+    <string name="setup_external_services_subtitle">Your library plays offline. Lyrics lookup is on; switch off what you don’t want.</string>
+    <string name="setup_external_lyrics_title">Online lyrics</string>
+    <string name="setup_external_lyrics_description">Search LRCLIB, NetEase, KuGou and lyrics.ovh when a song has no lyrics of its own.</string>
     <string name="setup_external_artist_images_title">Artist artwork from Deezer</string>
     <string name="setup_external_artist_images_description">Fetch missing artist photos from Deezer and cache them locally.</string>
     <string name="setup_external_services_footer">You can change these later in Settings &gt; Music Management &gt; Optional online services.</string>
@@ -208,7 +207,7 @@
     <string name="no_genres_available">No genres available.</string>
 
     <string name="about_app_name" translatable="false">PixelPlayerOSS</string>
-    <string name="about_tagline">Local-first music, self-hosted streaming, and Material 3 craft in one FOSS player.</string>
+    <string name="about_tagline">Local-first music, audio from shared links, and Material 3 craft in one FOSS player.</string>
     <string name="about_version_format">Version v%1$s</string>
     <string name="about_contributions_format">%1$d contrib.</string>
     <string name="screen_about">About</string>
@@ -221,8 +220,8 @@
     <string name="about_link_fdroid_title">F-Droid</string>
     <string name="about_link_fdroid_subtitle">Available on the F-Droid catalog</string>
     <string name="about_licenses_title">Licenses &amp; attribution</string>
-    <string name="about_licenses_subtitle">Open-source libraries, fonts and bundled data</string>
-    <string name="about_licenses_sheet_subtitle">Third-party software, fonts and data bundled with this app.</string>
+    <string name="about_licenses_subtitle">Open-source libraries and bundled data</string>
+    <string name="about_licenses_sheet_subtitle">Third-party software and data bundled with this app.</string>
     <string name="licenses_tab_all">All</string>
     <string name="licenses_tab_libraries">Libraries</string>
     <string name="licenses_tab_fonts">Fonts</string>
@@ -249,50 +248,12 @@
     <string name="about_support_body">Help keep the FOSS edition maintained, reviewed, and tested for real Android devices.</string>
     <string name="about_support_chip_foss">FOSS maintenance</string>
     <string name="about_support_chip_ci">CI and releases</string>
-    <string name="about_support_chip_streaming">Self-hosted music</string>
     <string name="about_support_cta">Sponsor on GitHub</string>
     <string name="cd_open_github_profile">Open GitHub profile</string>
     <string name="cd_open_telegram_profile">Open Telegram profile</string>
     <string name="cd_contributor_avatar">Avatar of %1$s</string>
     <string name="cd_contributor_icon">Icon of %1$s</string>
 
-    <string name="screen_subsonic_dashboard_title">Subsonic</string>
-    <string name="dash_playlists_synced_count">%1$d playlists synced</string>
-    <string name="dash_title_playlists">Playlists</string>
-    <string name="dash_library_playlist_title">Library</string>
-    <string name="dash_action_sync">Sync</string>
-    <string name="dash_playlists_empty_title">No playlists synced yet</string>
-    <string name="dash_playlists_empty_hint_subsonic">Tap sync to fetch your playlists</string>
-    <string name="dash_playlists_empty_hint_jellyfin">Tap sync to fetch your Jellyfin playlists</string>
-    <string name="dash_quick_actions">Quick actions</string>
-    <string name="dash_quick_actions_subsonic_subtitle">Manage Navidrome, Airsonic and other Subsonic-compatible servers.</string>
-    <string name="dash_quick_actions_jellyfin_subtitle">Manage your Jellyfin server connection.</string>
-    <string name="dash_libraries_title">Libraries</string>
-    <string name="dash_libraries_all">All libraries</string>
-    <string name="dash_libraries_selected_count">%1$d of %2$d selected</string>
-    <string name="dash_libraries_more_count">+%1$d more</string>
-    <string name="dash_libraries_change">Change</string>
-    <string name="dash_libraries_load_failed">Could not load libraries; sync uses all</string>
-    <string name="dash_libraries_sheet_subtitle">Choose which server libraries are included when syncing the main library.</string>
-    <string name="dash_libraries_all_subtitle">Include every library exposed by this server</string>
-    <string name="dash_libraries_folder_subtitle">Include this library in the next library sync</string>
-    <string name="dash_libraries_sync_needed">Sync library to apply changes</string>
-    <string name="dash_libraries_not_music">Not a music library</string>
-    <string name="dash_status_syncing">Syncing</string>
-    <string name="dash_action_sync_library">Sync library</string>
-    <string name="dash_action_disconnect">Disconnect</string>
-    <string name="dash_status_syncing_library">Syncing library…</string>
-    <string name="dash_status_fetching_playlists">Fetching playlists…</string>
-    <string name="dash_status_syncing_playlist_format">Syncing playlist: %1$s</string>
-    <string name="dash_status_updating_local">Updating local library…</string>
-    <string name="dash_status_sync_complete">Sync complete</string>
-    <string name="dash_status_fetching_albums">Fetching album list…</string>
-    <string name="dash_status_fetching_songs_from_format">Fetching songs from %1$s…</string>
-    <string name="dash_status_saving_songs_format">Saving %1$d songs to database…</string>
-    <string name="dash_status_no_songs_found">No library songs found</string>
-    <string name="dash_status_library_sync_complete">Library sync complete</string>
-    <string name="dash_song_count">%1$d songs</string>
-    <string name="cd_sync">Sync</string>
     <string name="cd_logout">Log out</string>
     <string name="toast_playlist_created">Playlist created successfully</string>
     <string name="toast_added_to_queue">Added to queue</string>
@@ -303,11 +264,6 @@
     <string name="cd_play_playlist">Play playlist</string>
     <string name="cd_toggle_grid_list">Toggle grid/list view</string>
     <string name="cd_genre_illustration">Genre illustration</string>
-    <string name="dash_last_synced_format">Last synced: %1$s</string>
-    <string name="dash_jellyfin_sync_favorites_title">Sync favourites</string>
-    <string name="dash_jellyfin_sync_favorites_subtitle">Two-way sync liked songs with Jellyfin favourites</string>
-    <string name="dash_jellyfin_sync_favorites_synced">Favourites synced with Jellyfin</string>
-    <string name="dash_jellyfin_sync_favorites_failed">Could not sync favourites with Jellyfin</string>
     <string name="home_recently_added_title">Recently added</string>
     <string name="home_recently_added_play_cd">Play recently added songs</string>
 </resources>

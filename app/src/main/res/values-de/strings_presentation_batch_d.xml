@@ -8,8 +8,6 @@
     <string name="presentation_batch_d_cd_play_title">%1$s abspielen</string>
     <string name="presentation_batch_d_cd_shuffle_play_artist">Künstler mischen</string>
     <string name="presentation_batch_d_change_photo">Foto ändern</string>
-    <string name="presentation_batch_d_cloud_only">Nur Cloud</string>
-    <string name="presentation_batch_d_cloud_sources_heading">Cloud</string>
     <string name="presentation_batch_d_edit_artist_image_cd">Künstlerbild bearbeiten</string>
     <string name="presentation_batch_d_edit_library_tabs_cd">Bearbeiten</string>
     <string name="presentation_batch_d_eq_band_bass">Bass</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cd_confirm_add_songs">Seçilen şarkıları ekle</string>
     <string name="cd_create_new_playlist">Yeni çalma listesi oluştur</string>
     <string name="cd_import_m3u_playlist">M3U çalma listesi içe aktar</string>
     <string name="cd_locate_current_song">Mevcut şarkıyı bul</string>

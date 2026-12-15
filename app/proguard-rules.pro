@@ -39,6 +39,17 @@
 -keep class com.lostf1sh.pixelplayeross.data.database.TransitionRuleEntity { *; }
 -keep class com.lostf1sh.pixelplayeross.data.database.AudioBookmarkEntity { *; }
 
+# youtubedl-android reads GitHub's release feed and yt-dlp's output through Jackson, and unpacks
+# Python and FFmpeg with commons-compress, which refers to codecs the app doesn't ship.
+-keep class com.yausername.** { *; }
+-keep class com.fasterxml.jackson.databind.ObjectMapper { *; }
+-keepnames class com.fasterxml.jackson.** { *; }
+-keepclassmembers class * { @com.fasterxml.jackson.annotation.* *; }
+-keep class org.apache.commons.compress.archivers.zip.** { *; }
+-dontwarn com.fasterxml.jackson.**
+-dontwarn org.apache.commons.compress.**
+-dontwarn java.beans.**
+
 -keep class io.ktor.server.engine.** { *; }
 -keep class io.ktor.server.cio.** { *; }
 -dontwarn io.ktor.**

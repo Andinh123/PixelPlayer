@@ -32,10 +32,6 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- In-app updater: installs same-channel updates and opens the uninstall prompt
-         when the user switches between F-Droid and GitHub builds. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
@@ -81,19 +77,29 @@
         </activity>
 
         <activity
-            android:name=".presentation.navidrome.auth.NavidromeLoginActivity"
+            android:name=".AudioEditorActivity"
             android:exported="false"
-            android:label="Navidrome Login"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
             android:theme="@style/Theme.PixelPlayer"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Receives links shared from YouTube and other apps. -->
         <activity
-            android:name=".presentation.jellyfin.auth.JellyfinLoginActivity"
-            android:exported="false"
-            android:label="Jellyfin Login"
-            android:theme="@style/Theme.PixelPlayer"
-            android:windowSoftInputMode="adjustResize" />
+            android:name=".LinkDownloadActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/link_download_activity_label"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.PixelPlayer.ExternalPlayer">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
 
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".ExternalPlayerActivity"
@@ -255,15 +261,6 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
-
-        <receiver
-            android:name=".data.update.UpdateInstallReceiver"
-            android:exported="false" />
-
-        <service
-            android:name=".data.update.UpdateDownloadService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
 
     </application>
 

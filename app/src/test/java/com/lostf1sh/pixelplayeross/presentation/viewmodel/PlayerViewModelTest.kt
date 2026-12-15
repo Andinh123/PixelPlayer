@@ -194,7 +194,6 @@ class PlayerViewModelTest {
         every { mockMusicRepository.getDistinctAlbumArtSongs() } returns flowOf(emptyList())
         every { mockMusicRepository.getHomeMixPreviewSongs(any()) } returns flowOf(emptyList())
         every { mockMusicRepository.getSongCountFlow() } returns flowOf(0)
-        every { mockMusicRepository.getCloudSongCountFlow() } returns flowOf(0)
         every { mockMusicRepository.searchSongs(any()) } returns flowOf(emptyList())
         every { mockMusicRepository.getMusicByGenre(any()) } returns flowOf(emptyList())
         coEvery { mockMusicRepository.getFavoriteSongIdsOnce() } returns emptySet()
@@ -609,7 +608,6 @@ class PlayerViewModelTest {
             val playbackUri = mockk<Uri>(relaxed = true)
             every { Uri.parse(any()) } returns playbackUri
             every { playbackUri.scheme } returns "content"
-            coEvery { mockDualPlayerEngine.resolveMediaItem(any()) } answers { firstArg() }
 
             val player = mockk<Player>(relaxed = true)
             val mediaItems = mutableListOf<MediaItem>()
@@ -817,13 +815,11 @@ class PlayerViewModelTest {
             Song(id = "$id", title = "Song $id", artist = "Artist", genre = "Rock", albumArtUriString = null, artistId = 1L, albumId = 1L, contentUriString = "content://dummy/$id", duration = 180000L, bitrate = null, sampleRate = null, album = "Album", path = "/music/$id.mp3", mimeType = "audio/mpeg")
         }
 
-        private val hideLocalMedia = MutableStateFlow(false)
 
         // Runs before the view model's init collectors are first dispatched.
         @BeforeEach
         fun stubLibrarySongs() {
             every { mockLibraryStateHolder.allSongsById } returns MutableStateFlow(favoriteSongs.associateBy { it.id })
-            every { mockUserPreferencesRepository.hideLocalMediaFlow } returns hideLocalMedia
         }
 
         @Test
@@ -848,17 +844,6 @@ class PlayerViewModelTest {
             val selection = playerViewModel.getSongsForCurrentFavoriteSelection()
 
             assertEquals(listOf("301", "1"), selection.map { it.id })
-        }
-
-        @Test
-        fun `select all only asks for cloud favorites while local media is hidden`() = runTest {
-            hideLocalMedia.value = true
-            advanceUntilIdle()
-
-            playerViewModel.getSongsForCurrentFavoriteSelection()
-
-            coVerify { mockMusicRepository.getFavoriteSongIdsSorted(any(), StorageFilter.ONLINE) }
-            coVerify(exactly = 0) { mockMusicRepository.getFavoriteSongIdsSorted(any(), StorageFilter.ALL) }
         }
     }
 

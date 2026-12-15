@@ -24,6 +24,13 @@ sealed class SortOption(
         displayName = "Default Order",
         methodLabelRes = R.string.sort_method_default_order
     )
+
+    /** The order the user dragged the songs into. */
+    object SongCustomOrder : SortOption(
+        storageKey = "song_custom",
+        displayName = "Custom order",
+        methodLabelRes = R.string.sort_method_custom
+    )
     object SongTitleAZ : SortOption(
         storageKey = "song_title_az",
         displayName = "Title (A-Z)",
@@ -559,6 +566,8 @@ sealed class SortOption(
 
     fun resolveSecondarySongSort(configured: SortOption?): SortOption? {
         if (configured == null || configured !in SONG_SECONDARY) return null
+        // Every song has its own place there, which leaves no ties to sort any further.
+        if (this == SongCustomOrder) return null
         return configured.takeUnless { it.methodKey == methodKey }
             ?: SONG_SECONDARY.first { it.methodKey != methodKey }
     }
@@ -568,6 +577,7 @@ sealed class SortOption(
         val SONGS: List<SortOption> by lazy {
             listOf(
                 SongDefaultOrder,
+                SongCustomOrder,
                 SongTitleAZ,
                 SongTitleZA,
                 SongArtist,

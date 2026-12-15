@@ -83,11 +83,6 @@ interface MusicRepository {
     fun getSongCountFlow(): Flow<Int>
 
     /**
-     * Returns the count of cloud songs in the library.
-     */
-    fun getCloudSongCountFlow(): Flow<Int>
-
-    /**
      * Returns a random selection of songs for efficient shuffle.
      * Uses database-level RANDOM() for performance.
      * @param limit Maximum number of songs to return.
@@ -299,7 +294,7 @@ interface MusicRepository {
 
     suspend fun getLyrics(
         song: Song,
-        sourcePreference: LyricsSourcePreference = LyricsSourcePreference.EMBEDDED_FIRST,
+        sourcePreference: LyricsSourcePreference = LyricsSourcePreference.API_FIRST,
         forceRefresh: Boolean = false
     ): Lyrics?
 
@@ -337,6 +332,17 @@ interface MusicRepository {
         sortOption: com.lostf1sh.pixelplayeross.data.model.SortOption,
         storageFilter: com.lostf1sh.pixelplayeross.data.model.StorageFilter
     ): List<Long>
+
+    /** The library's custom order as it is now, to go back to with [restoreCustomSongPositions]. */
+    suspend fun getCustomSongPositions(): List<com.lostf1sh.pixelplayeross.data.database.SongOrderEntity>
+
+    suspend fun restoreCustomSongPositions(positions: List<com.lostf1sh.pixelplayeross.data.database.SongOrderEntity>)
+
+    /** Puts a song right after [afterId], or right before [beforeId], in the library's custom order. */
+    suspend fun moveSongInCustomOrder(songId: Long, afterId: Long?, beforeId: Long?)
+
+    /** Puts a song at the top or the bottom of the library's custom order. */
+    suspend fun moveSongToEdgeOfCustomOrder(songId: Long, toTop: Boolean)
 
     suspend fun getFavoriteSongIdsSorted(
         sortOption: com.lostf1sh.pixelplayeross.data.model.SortOption,

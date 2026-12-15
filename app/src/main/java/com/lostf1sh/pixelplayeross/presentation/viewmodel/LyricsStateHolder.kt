@@ -169,12 +169,12 @@ class LyricsStateHolder @Inject constructor(
     }
 
     /**
-     * Fetch lyrics for the given song, respecting the user's source preference.
+     * Search for lyrics online because the user asked to. It always searches, whatever lyrics there are:
+     * only the user can tell whether those are the right ones.
      */
     fun fetchLyricsForSong(
         song: Song,
         forcePickResults: Boolean,
-        sourcePreference: LyricsSourcePreference,
         contextHelper: (Int) -> String
     ) {
         loadingJob?.cancel()
@@ -183,53 +183,11 @@ class LyricsStateHolder @Inject constructor(
         loadingJob = scope?.launch {
             _searchUiState.value = LyricsSearchUiState.Loading
 
-            if (!forcePickResults) {
-                val storedLyrics = withContext(Dispatchers.IO) {
-                    musicRepository.getStoredLyrics(song)
-                }
-                if (storedLyrics != null) {
-                    val (lyrics, rawLyrics) = storedLyrics
-                    _searchUiState.value = LyricsSearchUiState.Success(lyrics)
-                    _songUpdates.emit(song.withPersistedLyrics(rawLyrics, refreshedAlbumArtUri = null) to lyrics)
-                    _messageEvents.emit(contextHelper(R.string.lyrics_already_available))
-                    return@launch
-                }
-            }
+            val storedLyrics = withContext(Dispatchers.IO) { musicRepository.getStoredLyrics(song) }
+            // Whoever searches although there are timed lyrics already isn't happy with those.
+            val hasTimedLyrics = !storedLyrics?.first?.synced.isNullOrEmpty()
 
-            val localSourceChecks: List<suspend () -> Pair<String, Int>?> = when (sourcePreference) {
-                LyricsSourcePreference.API_FIRST -> emptyList()
-                LyricsSourcePreference.EMBEDDED_FIRST -> listOf(
-                    { readEmbeddedLyricsFromFile(song)?.let { it to R.string.lyrics_embedded_already_available } },
-                    { readLocalLyricsFile(song)?.let { it to R.string.local_lrc_already_available } }
-                )
-                LyricsSourcePreference.LOCAL_FIRST -> listOf(
-                    { readLocalLyricsFile(song)?.let { it to R.string.local_lrc_already_available } },
-                    { readEmbeddedLyricsFromFile(song)?.let { it to R.string.lyrics_embedded_already_available } }
-                )
-            }
-
-            for (sourceCheck in localSourceChecks) {
-                val result = withContext(Dispatchers.IO) { sourceCheck() }
-                if (result != null) {
-                    val (rawLyrics, messageResId) = result
-                    val parsed = LyricsUtils.parseLyrics(rawLyrics)
-                    if (hasValidLyrics(parsed)) {
-                        val lyrics = parsed.copy(areFromRemote = false)
-                        _searchUiState.value = LyricsSearchUiState.Success(lyrics)
-
-                        val songId = song.id.toLongOrNull()
-                        if (songId != null) {
-                            musicRepository.updateLyrics(songId, rawLyrics)
-                        }
-
-                        _songUpdates.emit(song.copy(lyrics = rawLyrics) to lyrics)
-                        _messageEvents.emit(contextHelper(messageResId))
-                        return@launch
-                    }
-                }
-            }
-
-            if (forcePickResults) {
+            if (forcePickResults || hasTimedLyrics) {
                 musicRepository.searchRemoteLyrics(song)
                     .onSuccess { (query, results) ->
                         _searchUiState.value = LyricsSearchUiState.PickResult(query, results.toImmutableList())
@@ -241,6 +199,11 @@ class LyricsStateHolder @Inject constructor(
                 musicRepository.getLyricsFromRemote(song)
                     .onSuccess { (lyrics, rawLyrics) ->
                         _searchUiState.value = LyricsSearchUiState.Success(lyrics)
+                        if (storedLyrics != null && rawLyrics == storedLyrics.second) {
+                            _songUpdates.emit(song.withPersistedLyrics(rawLyrics, refreshedAlbumArtUri = null) to lyrics)
+                            _messageEvents.emit(contextHelper(R.string.lyrics_no_timed_found))
+                            return@onSuccess
+                        }
                         val refreshedAlbumArtUri = persistLyricsToFileMetadataIfPossible(song, rawLyrics)
                         val updatedSong = song.withPersistedLyrics(rawLyrics, refreshedAlbumArtUri)
                         _songUpdates.emit(updatedSong to lyrics)
@@ -342,37 +305,6 @@ class LyricsStateHolder @Inject constructor(
     private fun hasValidLyrics(lyrics: Lyrics?): Boolean {
         if (lyrics == null) return false
         return !lyrics.synced.isNullOrEmpty() || !lyrics.plain.isNullOrEmpty()
-    }
-
-    private fun readEmbeddedLyricsFromFile(song: Song): String? {
-        song.lyrics
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
-            ?.let { return it }
-
-        return runCatching {
-            AudioMetadataReader.read(File(song.path))
-                ?.lyrics
-                ?.trim()
-                ?.takeIf { it.isNotBlank() }
-        }.getOrNull()
-    }
-
-    private fun readLocalLyricsFile(song: Song): String? {
-        return runCatching {
-            val songFile = File(song.path)
-            val directory = songFile.parentFile ?: return@runCatching null
-            for (extension in LyricsImportSecurity.supportedFileExtensions()) {
-                val lyricsFile = File(directory, "${songFile.nameWithoutExtension}.$extension")
-                if (!lyricsFile.exists() || !lyricsFile.canRead()) continue
-
-                when (val validation = LyricsImportSecurity.validateLocalLyricsFile(lyricsFile)) {
-                    is LyricsImportValidationResult.Valid -> return@runCatching validation.value.sanitizedContent
-                    is LyricsImportValidationResult.Invalid -> continue
-                }
-            }
-            null
-        }.getOrNull()
     }
 
     private suspend fun persistLyricsToFileMetadataIfPossible(song: Song, rawLyrics: String): String? {

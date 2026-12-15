@@ -1,6 +1,5 @@
 package com.lostf1sh.pixelplayeross.presentation.components
 
-import com.lostf1sh.pixelplayeross.ui.theme.rememberDisplayFont
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,9 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -31,17 +28,10 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.style.TextOverflow
 import com.lostf1sh.pixelplayeross.R
 import kotlin.math.roundToInt
 
-private const val DefaultTopBarTitleWidthAxis = 100f
-private const val DefaultTopBarTitleCompressedWidthAxis = 78f
-private const val TopBarTitleRoundedAxis = 100f
-private const val TopBarTitleXtraAxis = 520f
-private const val TopBarTitleYopqAxis = 90f
-private const val TopBarTitleYtlcAxis = 505f
 
 @Composable
 fun ExpressiveTopBarContent(
@@ -64,10 +54,6 @@ fun ExpressiveTopBarContent(
     contentColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
     subtitleColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant,
     fadeSubtitleOnCollapse: Boolean = true,
-    enableCollapsedTitleWidthCompression: Boolean = true,
-    enableExpandedTitleWidthCompression: Boolean = true,
-    titleWidthCompressionThreshold: Dp? = null,
-    titleMinWidthAxis: Float = DefaultTopBarTitleCompressedWidthAxis,
     marqueeCollapsedTitle: Boolean = false,
     supportingContent: (@Composable () -> Unit)? = null
 ) {
@@ -83,58 +69,13 @@ fun ExpressiveTopBarContent(
     val subtitleAlpha = if (fadeSubtitleOnCollapse) 1f - clampedFraction else 1f
     val subtitleMaxLines = if (clampedFraction < 0.5f) expandedSubtitleMaxLines else collapsedSubtitleMaxLines
     val titleFontSize = (titleFontSizeRange?.let { lerp(it.first, it.second, clampedFraction) } ?: titleStyle.fontSize) * titleScale
-    val density = LocalDensity.current
-    val textMeasurer = rememberTextMeasurer()
-    val sanitizedMinWidthAxis = titleMinWidthAxis.coerceIn(1f, DefaultTopBarTitleWidthAxis)
-    val expandedMinWidthAxis = if (enableExpandedTitleWidthCompression) sanitizedMinWidthAxis else DefaultTopBarTitleWidthAxis
-    val collapsedMinWidthAxis = if (enableCollapsedTitleWidthCompression) sanitizedMinWidthAxis else DefaultTopBarTitleWidthAxis
-    val currentMinWidthAxis = lerp(expandedMinWidthAxis, collapsedMinWidthAxis, clampedFraction)
-    val titleFontWeight = FontWeight.Bold
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val availableTitleWidthPx = with(density) {
-            (maxWidth - titlePaddingStart - titlePaddingEnd).coerceAtLeast(0.dp).roundToPx()
-        }
-        val thresholdWidthPx = with(density) {
-            titleWidthCompressionThreshold?.coerceAtLeast(0.dp)?.roundToPx()
-        }
-        val compressionTargetWidthPx = thresholdWidthPx
-            ?.coerceAtMost(availableTitleWidthPx)
-            ?: availableTitleWidthPx
-        val baseTitleStyle = titleStyle.copy(
+        val resolvedTitleStyle = titleStyle.copy(
             fontSize = titleFontSize,
             lineHeight = titleFontSize * 1.1f,
-            fontWeight = titleFontWeight,
-            fontFamily = rememberRoundedFlexFontFamily(
-                fontWeight = titleFontWeight,
-                widthAxis = DefaultTopBarTitleWidthAxis
-            )
-        )
-        val naturalTitleWidthPx = remember(title, baseTitleStyle) {
-            textMeasurer.measure(
-                text = AnnotatedString(title),
-                style = baseTitleStyle,
-                overflow = TextOverflow.Clip,
-                softWrap = false,
-                maxLines = 1
-            ).size.width
-        }
-        val shouldCompressTitle = currentMinWidthAxis < DefaultTopBarTitleWidthAxis &&
-                availableTitleWidthPx > 0 &&
-                naturalTitleWidthPx > compressionTargetWidthPx
-        val resolvedWidthAxis = if (shouldCompressTitle && naturalTitleWidthPx > 0) {
-            (DefaultTopBarTitleWidthAxis * compressionTargetWidthPx.toFloat() / naturalTitleWidthPx.toFloat())
-                .coerceIn(currentMinWidthAxis, DefaultTopBarTitleWidthAxis)
-                .roundToInt()
-                .toFloat()
-        } else {
-            DefaultTopBarTitleWidthAxis
-        }
-        val resolvedTitleStyle = baseTitleStyle.copy(
-            fontFamily = rememberRoundedFlexFontFamily(
-                fontWeight = titleFontWeight,
-                widthAxis = resolvedWidthAxis
-            )
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Default
         )
 
         Box(
@@ -175,30 +116,5 @@ fun ExpressiveTopBarContent(
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-private fun rememberRoundedFlexFontFamily(
-    fontWeight: FontWeight,
-    widthAxis: Float
-): FontFamily {
-    val sanitizedWidthAxis = widthAxis.coerceIn(1f, DefaultTopBarTitleWidthAxis).roundToInt().toFloat()
-    return rememberDisplayFont(fontWeight, sanitizedWidthAxis) {
-        FontFamily(
-            Font(
-                resId = R.font.gflex_variable,
-                weight = fontWeight,
-                variationSettings = FontVariation.Settings(
-                    FontVariation.weight(fontWeight.weight),
-                    FontVariation.width(sanitizedWidthAxis),
-                    FontVariation.Setting("ROND", TopBarTitleRoundedAxis),
-                    FontVariation.Setting("XTRA", TopBarTitleXtraAxis),
-                    FontVariation.Setting("YOPQ", TopBarTitleYopqAxis),
-                    FontVariation.Setting("YTLC", TopBarTitleYtlcAxis)
-                )
-            )
-        )
     }
 }

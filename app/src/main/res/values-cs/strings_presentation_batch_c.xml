@@ -24,7 +24,6 @@
     <string name="lyrics_synced_badge">SYNCHRONIZOVÁNO</string>
     <string name="song_field_artist_optional">Interpret (volitelné)</string>
     <string name="song_picker_title">Přidat skladby</string>
-    <string name="cd_confirm_add_songs">Přidat vybrané skladby</string>
     <string name="song_picker_action_add">Přidat</string>
     <string name="song_picker_search_label">Hledat nebo filtrovat skladby…</string>
     <string name="song_picker_filter_favorites">Oblíbené</string>

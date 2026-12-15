@@ -1,10 +1,7 @@
 package com.lostf1sh.pixelplayeross.presentation.screens.search.components
 
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
@@ -28,7 +25,6 @@ object GenreTypography {
         val autoSize: GenreTitleAutoSize
     )
 
-    @OptIn(ExperimentalTextApi::class)
     fun getGenreStyle(genreId: String, genreName: String): TextStyle {
         val normalizedName = normalize(genreName)
         val profile = GenreTitleProfile.from(normalizedName)
@@ -113,7 +109,6 @@ object GenreTypography {
     private const val MIN_TITLE_SCALE = 0.6f
     private const val MIN_TITLE_FONT_SIZE_SP = 14f
 
-    @OptIn(ExperimentalTextApi::class)
     private fun buildStyleCandidates(
         hash: Long,
         profile: GenreTitleProfile,
@@ -237,7 +232,6 @@ object GenreTypography {
         )
     }
 
-    @OptIn(ExperimentalTextApi::class)
     private fun expressiveStyle(
         fontSize: Float,
         weight: Int,
@@ -250,21 +244,7 @@ object GenreTypography {
         ytlc: Float
     ): TextStyle {
         return TextStyle(
-            fontFamily = FontFamily(
-                Font(
-                    resId = R.font.gflex_variable,
-                    variationSettings = FontVariation.Settings(
-                        FontVariation.weight(weight),
-                        FontVariation.width(width),
-                        FontVariation.slant(slant),
-                        FontVariation.grade(grade),
-                        FontVariation.Setting("ROND", rond),
-                        FontVariation.Setting("XTRA", xtra),
-                        FontVariation.Setting("YOPQ", yopq),
-                        FontVariation.Setting("YTLC", ytlc)
-                    )
-                )
-            ),
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight(weight),
             fontSize = fontSize.sp,
             lineHeight = (fontSize * 0.92f).sp,

@@ -48,7 +48,6 @@
     <string name="cd_play_selected_albums">تشغيل الألبومات المحددة</string>
     <string name="cd_play_selected_albums_next">تشغيل الألبومات المحددة تالياً</string>
     <string name="cd_play_song_action">تشغيل الأغنية</string>
-    <string name="cd_provider_icon">المزود</string>
     <string name="cd_remove_from_favorites">إزالة من المفضلة</string>
     <string name="cd_repeat">تكرار</string>
     <string name="cd_replaygain_album">ميزة ReplayGain للألبوم</string>
@@ -138,7 +137,6 @@
     <string name="song_info_label_duration">المدة</string>
     <string name="song_info_label_song_metadata">معلومات الأغنية</string>
     <string name="song_info_ringtone_failed">تعذر تعيين نغمة الرنين: %1$s</string>
-    <string name="song_info_ringtone_local_only">يمكن استخدام الأغاني المحلية فقط كنغمات رنين.</string>
     <string name="song_info_ringtone_missing_file">تعذر إعداد ملف الصوت هذا كنغمة رنين.</string>
     <string name="song_info_ringtone_permission_missing">لم يتم تمكين إذن تعديل إعدادات النظام.</string>
     <string name="song_info_set_as_short">تعيين كـ</string>

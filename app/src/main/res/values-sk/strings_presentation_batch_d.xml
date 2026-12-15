@@ -13,8 +13,6 @@
     <string name="presentation_batch_d_storage_internal">Interné úložisko</string>
     <string name="presentation_batch_d_storage_sd_card">Karta SD</string>
     <string name="presentation_batch_d_sd_card_unavailable">Karta SD momentálne nie je dostupná.</string>
-    <string name="presentation_batch_d_cloud_sources_heading">Cloudové zdroje</string>
-    <string name="presentation_batch_d_cloud_only">Len z cloudu</string>
     <string name="presentation_batch_d_max_albums_selection">Maximálny počet albumov na výber: %1$d</string>
     <string name="presentation_batch_d_folder_name_fallback">Priečinok</string>
     <string name="presentation_batch_d_library_tabs_sheet_title">Karty knižnice</string>

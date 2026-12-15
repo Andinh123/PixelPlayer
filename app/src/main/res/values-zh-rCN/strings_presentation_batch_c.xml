@@ -28,7 +28,6 @@
     <string name="song_field_artist_optional">艺术家（选填）</string>
 
     <string name="song_picker_title">添加歌曲</string>
-    <string name="cd_confirm_add_songs">添加选中歌曲</string>
     <string name="song_picker_action_add">添加</string>
     <string name="song_picker_search_label">搜索或筛选歌曲…</string>
     <string name="song_picker_filter_favorites">我喜欢</string>

@@ -21,8 +21,6 @@ import com.lostf1sh.pixelplayeross.data.model.LyricsSourcePreference
 import com.lostf1sh.pixelplayeross.data.model.AudioOutputMode
 import com.lostf1sh.pixelplayeross.data.model.TransitionSettings
 import com.lostf1sh.pixelplayeross.data.equalizer.EqualizerPreset
-import com.lostf1sh.pixelplayeross.data.model.StorageFilter
-import com.lostf1sh.pixelplayeross.data.update.UpdateChannel
 import com.lostf1sh.pixelplayeross.utils.PlaybackSpeedUtils
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -107,15 +105,14 @@ constructor(
         PreferencesKeys.EMBEDDED_TAG_SCAN_VERSION.name,
         PreferencesKeys.LOCAL_ALBUM_GROUPING_REVISION.name,
         PreferencesKeys.APPLIED_LOCAL_ALBUM_GROUPING_VERSION.name,
+        // Left by builds that still had server libraries. Restoring them here could filter the
+        // whole library out, as every song in it is local.
+        "last_storage_filter",
+        "hide_local_media",
         "cloud_download_export_tree_uri",
         "cloud_download_export_tree_name",
         "listenbrainz_token",
-        "lastfm_session_key",
-        // Update settings describe this install (F-Droid vs. GitHub signed), not user taste;
-        // restoring them onto the other channel's install would offer a cross-signed update.
-        PreferencesKeys.UPDATE_CHANNEL.name,
-        PreferencesKeys.UPDATE_AUTO_CHECK.name,
-        PreferencesKeys.UPDATE_LAST_NOTIFIED_VERSION.name
+        "lastfm_session_key"
     )
 
     private object PreferencesKeys {
@@ -144,7 +141,6 @@ constructor(
 
         val LAST_LIBRARY_TAB_INDEX =
                 intPreferencesKey("last_library_tab_index")
-        val LAST_STORAGE_FILTER = stringPreferencesKey("last_storage_filter")
         val MOCK_GENRES_ENABLED = booleanPreferencesKey("mock_genres_enabled")
         val LAST_DAILY_MIX_UPDATE = longPreferencesKey("last_daily_mix_update")
         val DAILY_MIX_REPLACED_AT = longPreferencesKey("daily_mix_replaced_at")
@@ -163,13 +159,7 @@ constructor(
         val LIBRARY_TABS_GENRES_MIGRATED = booleanPreferencesKey("library_tabs_genres_migrated")
         val IS_FOLDER_FILTER_ACTIVE = booleanPreferencesKey("is_folder_filter_active")
         val IS_FOLDERS_PLAYLIST_VIEW = booleanPreferencesKey("is_folders_playlist_view")
-        val HIDE_LOCAL_MEDIA = booleanPreferencesKey("hide_local_media")
         val FOLDERS_SOURCE = stringPreferencesKey("folders_source")
-        val NAVIDROME_SELECTED_MUSIC_FOLDER_IDS =
-                stringSetPreferencesKey("navidrome_selected_music_folder_ids")
-        val JELLYFIN_SELECTED_LIBRARY_IDS =
-                stringSetPreferencesKey("jellyfin_selected_library_ids")
-        val JELLYFIN_SYNC_FAVORITES = booleanPreferencesKey("jellyfin_sync_favorites")
         val FOLDER_BACK_GESTURE_NAVIGATION = booleanPreferencesKey("folder_back_gesture_navigation")
         val USE_SMOOTH_CORNERS = booleanPreferencesKey("use_smooth_corners")
         val KEEP_PLAYING_IN_BACKGROUND = booleanPreferencesKey("keep_playing_in_background")
@@ -280,7 +270,6 @@ constructor(
 
         val COLLAGE_PATTERN = stringPreferencesKey("collage_pattern")
         val COLLAGE_AUTO_ROTATE = booleanPreferencesKey("collage_auto_rotate")
-        val SIDEBAR_SHORTCUTS = stringSetPreferencesKey("sidebar_shortcuts")
 
         val LAST_PLAYLIST_ID = stringPreferencesKey("last_playlist_id")
         val LAST_PLAYLIST_NAME = stringPreferencesKey("last_playlist_name")
@@ -293,35 +282,12 @@ constructor(
         val REPLAYGAIN_ENABLED = booleanPreferencesKey("replaygain_enabled")
         val REPLAYGAIN_USE_ALBUM_GAIN = booleanPreferencesKey("replaygain_use_album_gain")
 
-        val UPDATE_CHANNEL = stringPreferencesKey("update_channel")
-        val UPDATE_AUTO_CHECK = booleanPreferencesKey("update_auto_check")
-        val UPDATE_LAST_NOTIFIED_VERSION = stringPreferencesKey("update_last_notified_version")
     }
 
-    /** Null until the user picks a channel; the updater then follows the installed build. */
-    val updateChannelFlow: Flow<UpdateChannel?> = dataStore.data.map { preferences ->
-        UpdateChannel.fromStorageKey(preferences[PreferencesKeys.UPDATE_CHANNEL])
-    }
 
-    suspend fun setUpdateChannel(channel: UpdateChannel) {
-        dataStore.edit { preferences -> preferences[PreferencesKeys.UPDATE_CHANNEL] = channel.storageKey }
-    }
 
-    /** Null until the user toggles it; the default depends on the installed channel. */
-    val updateAutoCheckFlow: Flow<Boolean?> = dataStore.data.map { preferences ->
-        preferences[PreferencesKeys.UPDATE_AUTO_CHECK]
-    }
 
-    suspend fun setUpdateAutoCheck(enabled: Boolean) {
-        dataStore.edit { preferences -> preferences[PreferencesKeys.UPDATE_AUTO_CHECK] = enabled }
-    }
 
-    suspend fun getLastNotifiedUpdateVersion(): String? =
-        dataStore.data.first()[PreferencesKeys.UPDATE_LAST_NOTIFIED_VERSION]
-
-    suspend fun setLastNotifiedUpdateVersion(version: String) {
-        dataStore.edit { preferences -> preferences[PreferencesKeys.UPDATE_LAST_NOTIFIED_VERSION] = version }
-    }
 
     val appRebrandDialogShownFlow: Flow<Boolean> =
             dataStore.data.map { preferences ->
@@ -730,14 +696,14 @@ constructor(
 
     val externalLyricsEnabledFlow: Flow<Boolean> =
             dataStore.data.map { preferences ->
-                preferences[PreferencesKeys.EXTERNAL_LYRICS_ENABLED] ?: false
+                preferences[PreferencesKeys.EXTERNAL_LYRICS_ENABLED] ?: true
             }.distinctUntilChanged()
 
     suspend fun setExternalLyricsEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.EXTERNAL_LYRICS_ENABLED] = enabled
             if (!enabled && preferences[PreferencesKeys.LYRICS_SOURCE_PREFERENCE] == LyricsSourcePreference.API_FIRST.name) {
-                preferences[PreferencesKeys.LYRICS_SOURCE_PREFERENCE] = LyricsSourcePreference.EMBEDDED_FIRST.name
+                preferences[PreferencesKeys.LYRICS_SOURCE_PREFERENCE] = LyricsSourcePreference.LOCAL_FIRST.name
             }
         }
     }
@@ -891,17 +857,6 @@ constructor(
     suspend fun setShowScrollbar(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.SHOW_SCROLLBAR] = enabled
-        }
-    }
-
-    val sidebarShortcutsFlow: Flow<Set<String>> =
-        dataStore.data.map { preferences ->
-            preferences[PreferencesKeys.SIDEBAR_SHORTCUTS] ?: SidebarShortcutKeys.DEFAULT
-        }
-
-    suspend fun setSidebarShortcuts(shortcuts: Set<String>) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.SIDEBAR_SHORTCUTS] = shortcuts
         }
     }
 
@@ -1065,7 +1020,7 @@ constructor(
 
     val showPlayerFileInfoFlow: Flow<Boolean> =
             dataStore.data.map { preferences ->
-                preferences[PreferencesKeys.FULL_PLAYER_SHOW_FILE_INFO] ?: true
+                preferences[PreferencesKeys.FULL_PLAYER_SHOW_FILE_INFO] ?: false
             }
 
     suspend fun setShowPlayerFileInfo(show: Boolean) {
@@ -1497,20 +1452,7 @@ constructor(
         }
     }
 
-    val lastStorageFilterFlow: Flow<StorageFilter> =
-        dataStore.data.map { preferences ->
-            when (preferences[PreferencesKeys.LAST_STORAGE_FILTER]) {
-                "ONLINE"  -> StorageFilter.ONLINE
-                "OFFLINE" -> StorageFilter.OFFLINE
-                else      -> StorageFilter.ALL
-            }
-        }
 
-    suspend fun saveLastStorageFilter(filter: StorageFilter) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.LAST_STORAGE_FILTER] = filter.name
-        }
-    }
 
     val mockGenresEnabledFlow: Flow<Boolean> =
             dataStore.data.map { preferences ->
@@ -1863,33 +1805,14 @@ constructor(
             preferences[PreferencesKeys.IS_FOLDERS_PLAYLIST_VIEW] ?: false
         }
 
-    val hideLocalMediaFlow: Flow<Boolean> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.HIDE_LOCAL_MEDIA] ?: false
-        }.distinctUntilChanged()
 
     val foldersSourceFlow: Flow<FolderSource> = dataStore.data
         .map { preferences ->
             FolderSource.fromStorageKey(preferences[PreferencesKeys.FOLDERS_SOURCE])
         }
 
-    val navidromeSelectedMusicFolderIdsFlow: Flow<Set<String>> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.NAVIDROME_SELECTED_MUSIC_FOLDER_IDS].orEmpty()
-        }
-        .distinctUntilChanged()
 
-    val jellyfinSelectedLibraryIdsFlow: Flow<Set<String>> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.JELLYFIN_SELECTED_LIBRARY_IDS].orEmpty()
-        }
-        .distinctUntilChanged()
 
-    val jellyfinSyncFavoritesFlow: Flow<Boolean> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.JELLYFIN_SYNC_FAVORITES] ?: false
-        }
-        .distinctUntilChanged()
 
     val folderBackGestureNavigationFlow: Flow<Boolean> = dataStore.data
         .map { preferences ->
@@ -1913,11 +1836,6 @@ constructor(
         }
     }
 
-    suspend fun setHideLocalMedia(hide: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.HIDE_LOCAL_MEDIA] = hide
-        }
-    }
 
     suspend fun setFoldersSource(source: FolderSource) {
         dataStore.edit { preferences ->
@@ -1925,49 +1843,11 @@ constructor(
         }
     }
 
-    suspend fun setNavidromeSelectedMusicFolderIds(folderIds: Set<String>) {
-        dataStore.edit { preferences ->
-            if (folderIds.isEmpty()) {
-                preferences.remove(PreferencesKeys.NAVIDROME_SELECTED_MUSIC_FOLDER_IDS)
-            } else {
-                preferences[PreferencesKeys.NAVIDROME_SELECTED_MUSIC_FOLDER_IDS] = folderIds
-            }
-        }
-    }
 
-    suspend fun clearNavidromeSelectedMusicFolderIds() {
-        dataStore.edit { preferences ->
-            preferences.remove(PreferencesKeys.NAVIDROME_SELECTED_MUSIC_FOLDER_IDS)
-        }
-    }
 
-    suspend fun setJellyfinSelectedLibraryIds(libraryIds: Set<String>) {
-        dataStore.edit { preferences ->
-            if (libraryIds.isEmpty()) {
-                preferences.remove(PreferencesKeys.JELLYFIN_SELECTED_LIBRARY_IDS)
-            } else {
-                preferences[PreferencesKeys.JELLYFIN_SELECTED_LIBRARY_IDS] = libraryIds
-            }
-        }
-    }
 
-    suspend fun clearJellyfinSelectedLibraryIds() {
-        dataStore.edit { preferences ->
-            preferences.remove(PreferencesKeys.JELLYFIN_SELECTED_LIBRARY_IDS)
-        }
-    }
 
-    suspend fun setJellyfinSyncFavorites(enabled: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.JELLYFIN_SYNC_FAVORITES] = enabled
-        }
-    }
 
-    suspend fun clearJellyfinSyncFavorites() {
-        dataStore.edit { preferences ->
-            preferences.remove(PreferencesKeys.JELLYFIN_SYNC_FAVORITES)
-        }
-    }
 
     suspend fun setFolderBackGestureNavigation(enabled: Boolean) {
         dataStore.edit { preferences ->

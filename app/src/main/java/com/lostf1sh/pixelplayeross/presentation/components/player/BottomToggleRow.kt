@@ -21,10 +21,8 @@ fun BottomToggleRow(
     modifier: Modifier,
     isShuffleEnabled: Boolean,
     repeatMode: Int,
-    isFavoriteProvider: () -> Boolean,
     onShuffleToggle: () -> Unit,
     onRepeatToggle: () -> Unit,
-    onFavoriteToggle: () -> Unit,
     activeColorMain: Color = MaterialTheme.colorScheme.primary,
     activeColorSecondary: Color = MaterialTheme.colorScheme.secondary,
     activeColorTertiary: Color = MaterialTheme.colorScheme.tertiary,
@@ -35,7 +33,6 @@ fun BottomToggleRow(
     inactiveContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer
 ) {
-    val isFavorite = isFavoriteProvider()
     val rowCorners = 60.dp
 
     Box(
@@ -104,18 +101,6 @@ fun BottomToggleRow(
                 onClick = onRepeatToggle,
                 iconId = repeatIcon,
                 contentDesc = stringResource(R.string.cd_repeat)
-            )
-            ToggleSegmentButton(
-                modifier = commonModifier,
-                active = isFavorite,
-                activeColor = activeColorTertiary,
-                activeCornerRadius = rowCorners,
-                activeContentColor = onActiveColorTertiary,
-                inactiveColor = inactiveColor,
-                inactiveContentColor = inactiveContentColor,
-                onClick = onFavoriteToggle,
-                iconId = if (isFavorite) R.drawable.round_favorite_24 else R.drawable.rounded_favorite_24,
-                contentDesc = stringResource(R.string.cd_favorite)
             )
         }
     }

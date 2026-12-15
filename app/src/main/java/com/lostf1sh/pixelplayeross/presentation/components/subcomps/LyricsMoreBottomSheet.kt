@@ -575,10 +575,8 @@ fun LyricsMoreBottomSheet(
                         .padding(horizontal = 20.dp),
                     isShuffleEnabled = isShuffleEnabled,
                     repeatMode = repeatMode,
-                    isFavoriteProvider = isFavoriteProvider,
                     onShuffleToggle = onShuffleToggle,
-                    onRepeatToggle = onRepeatToggle,
-                    onFavoriteToggle = onFavoriteToggle
+                    onRepeatToggle = onRepeatToggle
                 )
             }
 

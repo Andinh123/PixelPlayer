@@ -36,6 +36,7 @@ import com.lostf1sh.pixelplayeross.data.preferences.AlbumArtPaletteStyle
 import com.lostf1sh.pixelplayeross.data.preferences.CollagePattern
 import com.lostf1sh.pixelplayeross.data.preferences.FullPlayerLoadingTweaks
 import com.lostf1sh.pixelplayeross.data.preferences.ThemePreferencesRepository
+import com.lostf1sh.pixelplayeross.data.download.LinkDownloadPreferences
 import com.lostf1sh.pixelplayeross.data.repository.LyricsRepository
 import com.lostf1sh.pixelplayeross.data.repository.MusicRepository
 import com.lostf1sh.pixelplayeross.data.model.LyricsSourcePreference
@@ -94,14 +95,15 @@ data class SettingsUiState(
     val crossfadeDuration: Int = 2000,
     val persistentShuffleEnabled: Boolean = false,
     val folderBackGestureNavigation: Boolean = true,
-    val lyricsSourcePreference: LyricsSourcePreference = LyricsSourcePreference.EMBEDDED_FIRST,
+    val lyricsSourcePreference: LyricsSourcePreference = LyricsSourcePreference.API_FIRST,
     val autoScanLrcFiles: Boolean = false,
-    val externalLyricsEnabled: Boolean = false,
+    val externalLyricsEnabled: Boolean = true,
+    val musicBrainzMatchEnabled: Boolean = true,
     val externalArtistImagesEnabled: Boolean = false,
     val blockedDirectories: Set<String> = emptySet(),
     val appRebrandDialogShown: Boolean = false,
     val fullPlayerLoadingTweaks: FullPlayerLoadingTweaks = FullPlayerLoadingTweaks(),
-    val showPlayerFileInfo: Boolean = true,
+    val showPlayerFileInfo: Boolean = false,
     val showScrollbar: Boolean = true,
     val albumArtQuality: AlbumArtQuality = AlbumArtQuality.MEDIUM,
     val albumArtCacheLimitMb: Int = 200,
@@ -202,6 +204,7 @@ private sealed interface SettingsUiUpdate {
 class SettingsViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val themePreferencesRepository: ThemePreferencesRepository,
+    private val linkDownloadPreferences: LinkDownloadPreferences,
     private val colorSchemeProcessor: ColorSchemeProcessor,
     private val syncManager: SyncManager,
     private val lyricsRepository: LyricsRepository,
@@ -466,6 +469,12 @@ class SettingsViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            linkDownloadPreferences.musicBrainzMatchFlow.collect { enabled ->
+                _uiState.update { it.copy(musicBrainzMatchEnabled = enabled) }
+            }
+        }
+
+        viewModelScope.launch {
             userPreferencesRepository.externalArtistImagesEnabledFlow.collect { enabled ->
                 _uiState.update { it.copy(externalArtistImagesEnabled = enabled) }
             }
@@ -656,10 +665,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setUseSystemFont(enabled: Boolean) {
-        viewModelScope.launch { themePreferencesRepository.setUseSystemFont(enabled) }
-    }
-
     fun setInterfaceScale(scalePercent: Int) {
         viewModelScope.launch { themePreferencesRepository.setInterfaceScale(scalePercent) }
     }
@@ -848,6 +853,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.setExternalLyricsEnabled(enabled)
         }
+    }
+
+    fun setMusicBrainzMatchEnabled(enabled: Boolean) {
+        viewModelScope.launch { linkDownloadPreferences.setMusicBrainzMatch(enabled) }
     }
 
     fun setExternalArtistImagesEnabled(enabled: Boolean) {

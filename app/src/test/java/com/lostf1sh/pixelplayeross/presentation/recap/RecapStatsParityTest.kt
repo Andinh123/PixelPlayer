@@ -6,7 +6,6 @@ import com.lostf1sh.pixelplayeross.data.model.Song
 import com.lostf1sh.pixelplayeross.data.stats.PlaybackStatsRepository
 import com.lostf1sh.pixelplayeross.data.stats.PlaybackStatsRepository.PlaybackEvent
 import com.lostf1sh.pixelplayeross.data.stats.StatsTimeRange
-import com.lostf1sh.pixelplayeross.utils.GenreParser
 import io.mockk.every
 import io.mockk.mockk
 import java.time.LocalDateTime
@@ -122,7 +121,7 @@ class RecapStatsParityTest {
         assertLeads(
             recap = slide<RecapSlide.Genres>().genres.map { it.name to it.durationMs },
             yearView = yearView.topGenres
-                .filter { it.genre != PlaybackStatsRepository.UNKNOWN_GENRE && !GenreParser.isSourcePlaceholder(it.genre) }
+                .filter { it.genre != PlaybackStatsRepository.UNKNOWN_GENRE }
                 .map { it.genre to it.totalDurationMs }
         )
         val topSongs = slide<RecapSlide.TopSongs>()

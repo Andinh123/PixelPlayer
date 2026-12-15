@@ -48,7 +48,6 @@
     <string name="cd_play_selected_albums">선택한 앨범 재생</string>
     <string name="cd_play_selected_albums_next">선택한 앨범 다음에 재생</string>
     <string name="cd_play_song_action">곡 재생</string>
-    <string name="cd_provider_icon">제공업체</string>
     <string name="cd_remove_from_favorites">즐겨찾기에서 제거</string>
     <string name="cd_repeat">반복</string>
     <string name="cd_replaygain_album">ReplayGain 앨범</string>
@@ -138,7 +137,6 @@
     <string name="song_info_label_duration">재생 시간</string>
     <string name="song_info_label_song_metadata">곡 정보</string>
     <string name="song_info_ringtone_failed">벨소리를 설정하지 못했습니다: %1$s</string>
-    <string name="song_info_ringtone_local_only">로컬 곡만 벨소리로 사용할 수 있습니다.</string>
     <string name="song_info_ringtone_missing_file">벨소리 지정을 위해 오디오 파일을 준비하지 못했습니다.</string>
     <string name="song_info_ringtone_permission_missing">시스템 설정 수정이 활성화되지 않았습니다.</string>
     <string name="song_info_set_as_short">설정</string>

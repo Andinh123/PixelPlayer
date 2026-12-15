@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cd_confirm_add_songs">Ausgewählte Songs hinzufügen</string>
     <string name="cd_create_new_playlist">Neue Playlist erstellen</string>
     <string name="cd_import_m3u_playlist">M3U-Playlist importieren</string>
     <string name="cd_locate_current_song">Aktuellen Song anzeigen</string>

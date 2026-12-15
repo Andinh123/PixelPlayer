@@ -4,9 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -89,11 +88,11 @@ internal sealed interface MainSettingsEntry {
             route = Screen.LyricsSettings.createRoute()
         ),
         DOWNLOADS(
-            titleRes = R.string.cloud_downloads_title,
-            subtitleRes = R.string.cloud_downloads_settings_subtitle,
-            icon = Icons.Rounded.CloudDownload,
+            titleRes = R.string.link_downloads_title,
+            subtitleRes = R.string.link_downloads_settings_subtitle,
+            icon = Icons.Rounded.Download,
             iconTone = SettingsIconTone.PRIMARY,
-            route = Screen.CloudDownloads.route
+            route = Screen.LinkDownloads.route
         ),
         ACCOUNTS(
             titleRes = R.string.settings_accounts_row_title,
@@ -101,13 +100,6 @@ internal sealed interface MainSettingsEntry {
             icon = Icons.Rounded.AccountCircle,
             iconTone = SettingsIconTone.TERTIARY,
             route = Screen.Accounts.createRoute()
-        ),
-        UPDATES(
-            titleRes = R.string.updates_title,
-            subtitleRes = R.string.updates_settings_subtitle,
-            icon = Icons.Rounded.SystemUpdate,
-            iconTone = SettingsIconTone.PRIMARY,
-            route = Screen.Updates.route
         )
     }
 }
@@ -126,7 +118,6 @@ internal val mainSettingsEntries: List<MainSettingsEntry> = buildList {
     add(MainSettingsEntry.Destination.DOWNLOADS)
     add(MainSettingsEntry.Category(SettingsCategory.DEVICE_CAPABILITIES))
     add(MainSettingsEntry.Destination.ACCOUNTS)
-    add(MainSettingsEntry.Destination.UPDATES)
     add(MainSettingsEntry.Category(SettingsCategory.ABOUT))
 }
 

@@ -118,6 +118,7 @@ private class HighlightMorphShape(
  * @param isSelectionMode Whether multi-selection mode is active
  * @param onLongPress Callback for long press gesture (activates selection)
  * @param onSwipeToQueue Called when the row is swiped towards the end edge; null disables the swipe
+ * @param dragHandle Shown at the end of the row, for lists that can be reordered
  * @param onMoreOptionsClick Callback for more options button
  * @param onClick Callback for tap gesture
  */
@@ -139,6 +140,7 @@ fun EnhancedSongListItem(
     showMoreOptionsButton: Boolean = true,
     onLongPress: () -> Unit = {},
     onSwipeToQueue: (() -> Unit)? = null,
+    dragHandle: (@Composable () -> Unit)? = null,
     onMoreOptionsClick: (Song) -> Unit,
     onClick: () -> Unit
 ) {
@@ -452,6 +454,7 @@ fun EnhancedSongListItem(
                         )
                     }
                 }
+                if (!isSelectionMode) dragHandle?.invoke()
             }
         }
     }

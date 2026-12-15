@@ -72,13 +72,7 @@ class PlaylistsModuleHandler @Inject constructor(
     override suspend fun export(): String = withContext(Dispatchers.IO) {
         val allPlaylists = playlistPreferencesRepository.getPlaylistsOnce()
 
-        val playlists = allPlaylists.filter { isBackedUpPlaylistSource(it.source) }
-
-        val cloudSongIds = buildCloudSongIdSet()
-
-        val filteredPlaylists = playlists.map { playlist ->
-            playlist.copy(songIds = playlist.songIds.filter { id -> id !in cloudSongIds })
-        }
+        val filteredPlaylists = allPlaylists.filter { isBackedUpPlaylistSource(it.source) }
         val songMetadata = songResolver.metadataFor(filteredPlaylists.flatMap { it.songIds })
 
         val coverImages = mutableMapOf<String, String>()
@@ -468,13 +462,6 @@ class PlaylistsModuleHandler @Inject constructor(
     ) {
         val unresolvedSongIds: Set<String>
             get() = resolvedSongIds.filterValues { it == null }.keys
-    }
-
-    private suspend fun buildCloudSongIdSet(): Set<String> {
-        val cloudIds = mutableSetOf<String>()
-        musicDao.getAllNavidromeSongIds().mapTo(cloudIds) { it.toString() }
-        musicDao.getAllJellyfinSongIds().mapTo(cloudIds) { it.toString() }
-        return cloudIds
     }
 
     private suspend fun restoreLegacyPreferenceEntries(payload: String) {

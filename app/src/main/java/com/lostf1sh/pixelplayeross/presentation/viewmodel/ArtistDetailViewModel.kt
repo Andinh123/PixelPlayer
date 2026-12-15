@@ -328,7 +328,7 @@ internal fun buildAlbumSections(
 
     val sections = songs
         .groupBy { song ->
-            val title = if (groupLocalAlbumsByTitle && LocalArtworkUri.isLikelyLocalMedia(song.contentUriString)) {
+            val title = if (groupLocalAlbumsByTitle) {
                 song.album.trim().lowercase()
             } else {
                 song.album

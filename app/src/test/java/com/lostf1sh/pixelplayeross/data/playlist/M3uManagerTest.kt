@@ -42,14 +42,14 @@ class M3uManagerTest {
         )
         val songs = listOf(
             song("1", "/Music/one.flac"),
-            song("cloud", "", contentUri = "navidrome://song-cloud"),
+            song("cloud", "", contentUri = "https://radio.test/song"),
         )
 
         val content = M3uManager.generateContent(playlist, songs)
 
         assertThat(content).contains("#PIXELPLAYER-PLAYLIST-ID:playlist-42")
         assertThat(content).contains("/Music/one.flac")
-        assertThat(content).contains("navidrome://song-cloud")
+        assertThat(content).contains("https://radio.test/song")
     }
 
     @Test

@@ -126,12 +126,6 @@
         <item quantity="many">před %d dny</item>
         <item quantity="other">před %d dny</item>
     </plurals>
-    <plurals name="cloud_download_selected_started">
-        <item quantity="one">Připravuje se %1$d skladba z cloudu k offline poslechu</item>
-        <item quantity="few">Připravují se %1$d skladby z cloudu k offline poslechu</item>
-        <item quantity="many">Připravuje se %1$d skladby z cloudu k offline poslechu</item>
-        <item quantity="other">Připravuje se %1$d skladeb z cloudu k offline poslechu</item>
-    </plurals>
     <plurals name="presentation_batch_b_songs_dot_duration">
         <item quantity="one">%1$d skladba • %2$s</item>
         <item quantity="few">%1$d skladby • %2$s</item>

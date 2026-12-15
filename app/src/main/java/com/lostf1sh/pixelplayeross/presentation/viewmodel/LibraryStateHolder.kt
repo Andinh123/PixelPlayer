@@ -104,18 +104,8 @@ class LibraryStateHolder @Inject constructor(
     private val _currentStorageFilter = MutableStateFlow(com.lostf1sh.pixelplayeross.data.model.StorageFilter.ALL)
     val currentStorageFilter = _currentStorageFilter.asStateFlow()
 
-    /**
-     * Effective storage filter that accounts for the "hide local media" preference.
-     * When hideLocalMedia is true, forces ONLINE filter (excludes source_type = 0).
-     */
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val effectiveStorageFilter: kotlinx.coroutines.flow.Flow<com.lostf1sh.pixelplayeross.data.model.StorageFilter> =
-        kotlinx.coroutines.flow.combine(
-            _currentStorageFilter,
-            userPreferencesRepository.hideLocalMediaFlow
-        ) { filter, hideLocal ->
-            if (hideLocal) com.lostf1sh.pixelplayeross.data.model.StorageFilter.ONLINE else filter
-        }
+        _currentStorageFilter
 
     private fun effectiveFoldersStorageFilter(
         selectedFilter: com.lostf1sh.pixelplayeross.data.model.StorageFilter
@@ -226,7 +216,6 @@ class LibraryStateHolder @Inject constructor(
             val genreSortKey = userPreferencesRepository.genresSortOptionFlow.first()
             _currentGenreSortOption.value = SortOption.GENRES.find { it.storageKey == genreSortKey } ?: SortOption.GenreNameAZ
 
-            _currentStorageFilter.value = userPreferencesRepository.lastStorageFilterFlow.first()
         }
     }
 
@@ -580,12 +569,6 @@ class LibraryStateHolder @Inject constructor(
         }
     }
 
-    fun setStorageFilter(filter: com.lostf1sh.pixelplayeross.data.model.StorageFilter) {
-        _currentStorageFilter.value = filter
-        scope?.launch {
-            userPreferencesRepository.saveLastStorageFilter(filter)
-        }
-    }
 
     @Suppress("DEPRECATION")
     fun trimMemory(level: Int) {

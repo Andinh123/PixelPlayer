@@ -13,8 +13,6 @@
     <string name="presentation_batch_d_storage_internal">Bộ nhớ trong</string>
     <string name="presentation_batch_d_storage_sd_card">Thẻ SD</string>
     <string name="presentation_batch_d_sd_card_unavailable">Thẻ SD hiện không khả dụng.</string>
-    <string name="presentation_batch_d_cloud_sources_heading">Đám mây</string>
-    <string name="presentation_batch_d_cloud_only">Chỉ đám mây</string>
     <string name="presentation_batch_d_max_albums_selection">Bạn có thể chọn tối đa %1$d album</string>
     <string name="presentation_batch_d_folder_name_fallback">Thư mục</string>
     <string name="presentation_batch_d_library_tabs_sheet_title">Các thẻ thư viện</string>

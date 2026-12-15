@@ -45,12 +45,6 @@ class PixelPlayerApplication : Application(), ImageLoaderFactory, Configuration.
     lateinit var imageLoader: dagger.Lazy<ImageLoader>
 
     @Inject
-    lateinit var navidromeCoilFetcherFactory: dagger.Lazy<com.lostf1sh.pixelplayeross.data.image.NavidromeCoilFetcher.Factory>
-
-    @Inject
-    lateinit var jellyfinCoilFetcherFactory: dagger.Lazy<com.lostf1sh.pixelplayeross.data.image.JellyfinCoilFetcher.Factory>
-
-    @Inject
     lateinit var localArtworkCoilFetcherFactory: dagger.Lazy<com.lostf1sh.pixelplayeross.data.image.LocalArtworkCoilFetcher.Factory>
 
     @Inject
@@ -78,7 +72,7 @@ class PixelPlayerApplication : Application(), ImageLoaderFactory, Configuration.
     lateinit var m3uSyncCoordinator: dagger.Lazy<M3uSyncCoordinator>
 
     @Inject
-    lateinit var updateCheckScheduler: dagger.Lazy<com.lostf1sh.pixelplayeross.data.update.UpdateCheckScheduler>
+    lateinit var songListImporter: dagger.Lazy<com.lostf1sh.pixelplayeross.data.playlist.SongListImporter>
 
     @Inject
     lateinit var songMetadataEditor: dagger.Lazy<SongMetadataEditor>
@@ -145,7 +139,7 @@ class PixelPlayerApplication : Application(), ImageLoaderFactory, Configuration.
 
         m3uSyncCoordinator.get().start()
 
-        updateCheckScheduler.get().start()
+        songListImporter.get().start()
 
         advancedPerformanceDiagnosticsController.get().start(startupScope)
 
@@ -171,11 +165,7 @@ class PixelPlayerApplication : Application(), ImageLoaderFactory, Configuration.
     override fun newImageLoader(): ImageLoader {
         return imageLoader.get().newBuilder()
             .components {
-                add(com.lostf1sh.pixelplayeross.data.image.SharedCloudArtworkStringMapper(packageName))
-                add(com.lostf1sh.pixelplayeross.data.image.SharedCloudArtworkUriMapper(packageName))
                 add(localArtworkCoilFetcherFactory.get())
-                add(navidromeCoilFetcherFactory.get())
-                add(jellyfinCoilFetcherFactory.get())
             }
             .build()
     }

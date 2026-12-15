@@ -19,6 +19,7 @@ import androidx.work.workDataOf
 import com.google.common.truth.Truth.assertThat
 import com.lostf1sh.pixelplayeross.data.database.AlbumEntity
 import com.lostf1sh.pixelplayeross.data.database.ArtistEntity
+import com.lostf1sh.pixelplayeross.data.database.LinkDownloadEntity
 import com.lostf1sh.pixelplayeross.data.database.MusicDao
 import com.lostf1sh.pixelplayeross.data.database.PixelPlayerDatabase
 import com.lostf1sh.pixelplayeross.data.database.SourceType
@@ -74,7 +75,6 @@ class SyncWorkerTest {
                     musicDao = dao,
                     userPreferencesRepository = preferences,
                     lyricsRepository = mockk(relaxed = true),
-                    cloudSyncCoordinator = mockk(relaxed = true),
                     artistImageRepository = mockk(relaxed = true),
                     localLibraryChangeTracker = tracker
                 )
@@ -180,6 +180,72 @@ class SyncWorkerTest {
     }
 
     @Test
+    fun songsDownloadedFromALinkList_areAddedInTheOrderOfThatList() = runBlocking {
+        every { mockContentResolver.query(any(), any(), any(), any(), any()) } answers {
+            when (firstArg<Uri>().toString()) {
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI.toString() -> createMockSongCursor()
+                MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI.toString() -> createMockAlbumCursor()
+                MediaStore.Audio.Artists.EXTERNAL_CONTENT_URI.toString() -> createMockArtistCursor()
+                else -> createMockGenreCursor()
+            }
+        }
+        val importedAt = 1_765_600_000_000L
+        // Song 2 was on the first line, song 1 on the second.
+        listOf(2L, 1L).forEachIndexed { line, id ->
+            database.linkDownloadDao().upsert(
+                LinkDownloadEntity(
+                    sourceKey = "link$id", attemptId = "batch-$line", url = "https://example.com/$id",
+                    title = null, artist = null, format = "opus", quality = "best", state = "complete",
+                    mediaUri = "content://media/external_primary/audio/media/$id",
+                    createdAt = importedAt - line, updatedAt = 0L
+                )
+            )
+        }
+        val testContext = object : ContextWrapper(context) {
+            override fun getContentResolver() = mockContentResolver
+        }
+
+        TestListenableWorkerBuilder<SyncWorker>(testContext)
+            .setWorkerFactory(TestSyncWorkerFactory(musicDao))
+            .build()
+            .doWork()
+
+        assertThat(musicDao.getSongByIdOnce(2L)?.dateAdded).isEqualTo(importedAt)
+        for (sort in listOf("song_date_added", "song_custom")) {
+            assertThat(musicDao.getSongIdsSorted(emptyList(), false, sort, 0)).containsExactly(2L, 1L).inOrder()
+        }
+    }
+
+    @Test
+    fun aSongWhoseFileChanged_getsANewCoverAddress() = runBlocking {
+        every { mockContentResolver.query(any(), any(), any(), any(), any()) } answers {
+            when (firstArg<Uri>().toString()) {
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI.toString() -> createMockSongCursor()
+                MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI.toString() -> createMockAlbumCursor()
+                MediaStore.Audio.Artists.EXTERNAL_CONTENT_URI.toString() -> createMockArtistCursor()
+                else -> createMockGenreCursor()
+            }
+        }
+        val testContext = object : ContextWrapper(context) {
+            override fun getContentResolver() = mockContentResolver
+        }
+        suspend fun sync() = TestListenableWorkerBuilder<SyncWorker>(testContext)
+            .setWorkerFactory(TestSyncWorkerFactory(musicDao))
+            .setInputData(workDataOf(SyncWorker.INPUT_FORCE_METADATA to true))
+            .build()
+            .doWork()
+
+        sync()
+        // As after an edit: the file was written again, and the scan that follows sees a newer date.
+        val before = requireNotNull(musicDao.getSongByIdOnce(1L))
+        musicDao.updateSongs(listOf(before.copy(mediaStoreDateModified = 50L)))
+        sync()
+
+        assertThat(musicDao.getSongByIdOnce(1L)?.albumArtUriString).endsWith("song/1?t=101")
+        assertThat(musicDao.getSongByIdOnce(2L)?.albumArtUriString).endsWith("song/2")
+    }
+
+    @Test
     fun testSyncWorker_success_whenMediaStoreIsEmpty() = runBlocking {
         every { mockContentResolver.query(any(), any(), any(), any(), any()) } answers {
             MatrixCursor(secondArg<Array<String>?>() ?: emptyArray())
@@ -265,7 +331,7 @@ class SyncWorkerTest {
 
         val remote = firstTrack.copy(
             id = -1L, artistName = "Cloud Artist", artistId = -101L, albumArtistId = -101L,
-            albumId = -201L, contentUriString = "jellyfin://remote", sourceType = SourceType.JELLYFIN
+            albumId = -201L, contentUriString = "remote://track", sourceType = 5
         )
         val remoteAlbum = AlbumEntity(-201L, "Same Title", "Main Artist", -101L, null, 1, 0L, 2026)
         musicDao.incrementalSyncMusicData(

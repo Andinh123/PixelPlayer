@@ -13,8 +13,6 @@
     <string name="presentation_batch_d_storage_internal">内置存储</string>
     <string name="presentation_batch_d_storage_sd_card">SD卡</string>
     <string name="presentation_batch_d_sd_card_unavailable">SD卡当前不可用。</string>
-    <string name="presentation_batch_d_cloud_sources_heading">云端</string>
-    <string name="presentation_batch_d_cloud_only">仅云端</string>
     <string name="presentation_batch_d_max_albums_selection">最多可选择 %1$d 个专辑</string>
     <string name="presentation_batch_d_folder_name_fallback">文件夹</string>
     <string name="presentation_batch_d_library_tabs_sheet_title">音乐库标签</string>

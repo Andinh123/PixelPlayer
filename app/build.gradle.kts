@@ -61,6 +61,11 @@ android {
     }
 
     packaging {
+        jniLibs {
+            // yt-dlp's Python, FFmpeg and QuickJS are programs shipped as native libraries.
+            // Android can only run them when they are unpacked at install time.
+            useLegacyPackaging = true
+        }
         resources {
             excludes += listOf(
                 "META-INF/INDEX.LIST",
@@ -78,7 +83,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.lostf1sh.pixelplayeross"
+        // Not upstream's id, so this build installs next to the published PixelPlayerOSS. The
+        // namespace above stays as it is: it only names the code and is never seen by Android.
+        applicationId = "com.pixelplayer.personal"
         minSdk = 30
         targetSdk = 37
         versionCode = (project.findProperty("APP_VERSION_CODE") as? String)?.toInt() ?: 1
@@ -104,8 +111,12 @@ android {
         }
 
         release {
-            if (hasReleaseSigningConfig) {
-                signingConfig = signingConfigs.getByName("release")
+            // A personal build still has to install, so without a release keystore it is signed
+            // with this computer's debug key.
+            signingConfig = when {
+                hasReleaseSigningConfig -> signingConfigs.getByName("release")
+                disableReleaseSigning -> null
+                else -> signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -246,6 +257,8 @@ dependencies {
     implementation(libs.androidx.media)
     implementation(libs.coil.compose)
     implementation(libs.taglib)
+    implementation(libs.youtubedl.android)
+    implementation(libs.youtubedl.android.ffmpeg)
     implementation(libs.jaudiotagger)
     implementation(libs.vorbisjava.core)
     implementation(libs.wavy.slider)

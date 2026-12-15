@@ -80,7 +80,6 @@ import com.lostf1sh.pixelplayeross.utils.traceSection
 import com.lostf1sh.pixelplayeross.utils.ZipShareHelper
 import com.lostf1sh.pixelplayeross.presentation.selection.flattenDistinctGroups
 import com.lostf1sh.pixelplayeross.presentation.navigation.PlayerSheetBackCoordinator
-import com.lostf1sh.pixelplayeross.presentation.selection.effectiveLibraryStorageFilter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.collections.immutable.ImmutableList
@@ -350,7 +349,6 @@ class PlayerViewModel @Inject constructor(
 
 
     private val _playlistPickerStorageFilter = MutableStateFlow(com.lostf1sh.pixelplayeross.data.model.StorageFilter.OFFLINE)
-    val playlistPickerStorageFilter: StateFlow<com.lostf1sh.pixelplayeross.data.model.StorageFilter> = _playlistPickerStorageFilter.asStateFlow()
 
     /**
      * Paginated songs for efficient display in LibraryScreen.
@@ -521,7 +519,7 @@ class PlayerViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
-            initialValue = LyricsSourcePreference.EMBEDDED_FIRST
+            initialValue = LyricsSourcePreference.API_FIRST
         )
 
     val immersiveLyricsEnabled: StateFlow<Boolean> = userPreferencesRepository.immersiveLyricsEnabledFlow
@@ -726,10 +724,7 @@ class PlayerViewModel @Inject constructor(
     private fun currentEffectiveLibraryStorageFilter(
         state: PlayerUiState = playerUiState.value,
     ): com.lostf1sh.pixelplayeross.data.model.StorageFilter {
-        return effectiveLibraryStorageFilter(
-            selected = state.currentStorageFilter,
-            hideLocalMedia = state.hideLocalMedia,
-        )
+        return state.currentStorageFilter
     }
 
     private fun launchLatestFullQueuePlayback(
@@ -1000,7 +995,9 @@ class PlayerViewModel @Inject constructor(
                             currentState.lyrics == null &&
                             hydratedSong.improvesLyricsLookupComparedTo(currentSong)
 
-                    if (shouldApplyPersistedLyrics || shouldReloadLyrics) {
+                    // Untimed lyrics are shown, but don't end the search for timed ones.
+                    val isSettled = shouldApplyPersistedLyrics && !persistedLyrics?.synced.isNullOrEmpty()
+                    if (isSettled || shouldReloadLyrics) {
                         lyricsStateHolder.cancelLoading()
                     }
 
@@ -1042,14 +1039,15 @@ class PlayerViewModel @Inject constructor(
         )
 
     private val defaultLibraryTabs: ImmutableList<String> =
-        LibraryTabId.entries.map { it.storageKey }.toImmutableList()
+        LibraryTabId.entries.filter { it != LibraryTabId.LIKED }.map { it.storageKey }.toImmutableList()
 
     val libraryTabsFlow: StateFlow<ImmutableList<String>> = userPreferencesRepository.libraryTabsOrderFlow
         .map { orderJson ->
             if (orderJson != null) {
                 try {
                     // An empty saved order (hand-edited or restored) would leave the library without pages.
-                    Json.decodeFromString<List<String>>(orderJson).toImmutableList()
+                    Json.decodeFromString<List<String>>(orderJson)
+                        .filter { it != LibraryTabId.LIKED.storageKey }.toImmutableList()
                         .ifEmpty { defaultLibraryTabs }
                 } catch (e: Exception) {
                     defaultLibraryTabs
@@ -1160,14 +1158,6 @@ class PlayerViewModel @Inject constructor(
             initialValue = 0
         )
 
-    val hasCloudSongsFlow: StateFlow<Boolean?> = musicRepository.getCloudSongCountFlow()
-        .map<Int, Boolean?> { it > 0 }
-        .distinctUntilChanged()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = null
-        )
 
     val albumsFlow: StateFlow<ImmutableList<Album>> = libraryStateHolder.albums
     val artistsFlow: StateFlow<ImmutableList<Artist>> = libraryStateHolder.artists
@@ -1243,7 +1233,7 @@ class PlayerViewModel @Inject constructor(
         val lyricsSyncOffset: Int = 0,
         val albumArtQuality: AlbumArtQuality = AlbumArtQuality.MEDIUM,
         val audioMetadata: PlaybackAudioMetadata = PlaybackAudioMetadata(),
-        val showPlayerFileInfo: Boolean = true,
+        val showPlayerFileInfo: Boolean = false,
         val immersiveLyricsEnabled: Boolean = false,
         val immersiveLyricsTimeout: Long = 4000L,
         val isImmersiveTemporarilyDisabled: Boolean = false,
@@ -1871,11 +1861,6 @@ class PlayerViewModel @Inject constructor(
                     _playerUiState.update { it.copy(currentStorageFilter = filter) }
                 }
             }
-            viewModelScope.launch {
-                userPreferencesRepository.hideLocalMediaFlow.collect { hide ->
-                    _playerUiState.update { it.copy(hideLocalMedia = hide) }
-                }
-            }
 
 
             viewModelScope.launch {
@@ -1957,29 +1942,9 @@ class PlayerViewModel @Inject constructor(
     fun loadArtistsIfNeeded() = libraryStateHolder.loadArtistsIfNeeded()
     fun loadFoldersFromRepository() = libraryStateHolder.loadFoldersFromRepository()
 
-    fun setStorageFilter(filter: com.lostf1sh.pixelplayeross.data.model.StorageFilter) {
-        libraryStateHolder.setStorageFilter(filter)
-    }
 
-    fun setPlaylistPickerStorageFilter(filter: com.lostf1sh.pixelplayeross.data.model.StorageFilter) {
-        _playlistPickerStorageFilter.value = filter
-    }
 
-    fun setHideLocalMedia(hide: Boolean) {
-        viewModelScope.launch {
-            userPreferencesRepository.setHideLocalMedia(hide)
-        }
-    }
 
-    fun toggleStorageFilter() {
-        val current = _playerUiState.value.currentStorageFilter
-        val next = when (current) {
-            com.lostf1sh.pixelplayeross.data.model.StorageFilter.ALL -> com.lostf1sh.pixelplayeross.data.model.StorageFilter.ONLINE
-            com.lostf1sh.pixelplayeross.data.model.StorageFilter.ONLINE -> com.lostf1sh.pixelplayeross.data.model.StorageFilter.OFFLINE
-            com.lostf1sh.pixelplayeross.data.model.StorageFilter.OFFLINE -> com.lostf1sh.pixelplayeross.data.model.StorageFilter.ALL
-        }
-        setStorageFilter(next)
-    }
 
     fun showAndPlaySong(
         song: Song,
@@ -2886,7 +2851,6 @@ class PlayerViewModel @Inject constructor(
                 if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED ||
                     reason == Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE) {
                     updateCurrentPlaybackQueueFromPlayer(mediaController)
-                    dualPlayerEngine.triggerAdjacentPreResolution()
                 }
             }
         }
@@ -2982,41 +2946,50 @@ class PlayerViewModel @Inject constructor(
                 return@launch
             }
 
-            transitionSchedulerJob?.cancel()
-
-            val queueSongs = externalMediaStateHolder.buildExternalQueue(externalResult, uri)
-            val immutableQueue = queueSongs.toPlaybackQueue()
-
-            _playerUiState.update { state ->
-                state.copy(
-                    currentPlaybackQueue = immutableQueue,
-                    currentQueueSourceName = context.getString(R.string.external_queue_label),
-                    showDismissUndoBar = false,
-                    dismissedSong = null,
-                    dismissedQueue = persistentListOf(),
-                    dismissedQueueName = "",
-                    dismissedPosition = 0L
-                )
-            }
-            playbackStateHolder.setCurrentPosition(0L)
-
-            playbackStateHolder.updateStablePlayerState { state ->
-                state.copy(
-                    currentSong = externalResult.song,
-                    isPlaying = true,
-                    playWhenReady = true,
-                    totalDuration = externalResult.song.duration,
-                    lyrics = null,
-                    isLoadingLyrics = false
-                )
-            }
-
-            _sheetState.value = PlayerSheetState.COLLAPSED
-            _isSheetVisible.value = true
-
-            internalPlaySongs(queueSongs, externalResult.song, context.getString(R.string.external_queue_label), null)
-            showPlayer()
+            playExternalSong(externalResult.song, externalMediaStateHolder.buildExternalQueue(externalResult, uri))
         }
+    }
+
+    /** Plays a song that isn't in the library, such as the sound of a video. */
+    fun playExternalSong(song: Song) {
+        cancelPendingFullQueuePlayback()
+        viewModelScope.launch { playExternalSong(song, listOf(song)) }
+    }
+
+    private suspend fun playExternalSong(song: Song, queueSongs: List<Song>) {
+        transitionSchedulerJob?.cancel()
+
+        val immutableQueue = queueSongs.toPlaybackQueue()
+
+        _playerUiState.update { state ->
+            state.copy(
+                currentPlaybackQueue = immutableQueue,
+                currentQueueSourceName = context.getString(R.string.external_queue_label),
+                showDismissUndoBar = false,
+                dismissedSong = null,
+                dismissedQueue = persistentListOf(),
+                dismissedQueueName = "",
+                dismissedPosition = 0L
+            )
+        }
+        playbackStateHolder.setCurrentPosition(0L)
+
+        playbackStateHolder.updateStablePlayerState { state ->
+            state.copy(
+                currentSong = song,
+                isPlaying = true,
+                playWhenReady = true,
+                totalDuration = song.duration,
+                lyrics = null,
+                isLoadingLyrics = false
+            )
+        }
+
+        _sheetState.value = PlayerSheetState.COLLAPSED
+        _isSheetVisible.value = true
+
+        internalPlaySongs(queueSongs, song, context.getString(R.string.external_queue_label), null)
+        showPlayer()
     }
 
     fun showPlayer() {
@@ -3203,8 +3176,7 @@ class PlayerViewModel @Inject constructor(
         song: Song,
         playlistId: String? = null,
     ): MediaItem {
-        val mediaItem = buildPlaybackMediaItem(song, playlistId)
-        return dualPlayerEngine.resolveMediaItem(mediaItem)
+        return buildPlaybackMediaItem(song, playlistId)
     }
 
 
@@ -5020,7 +4992,7 @@ class PlayerViewModel @Inject constructor(
      */
     fun fetchLyricsForCurrentSong(forcePickResults: Boolean = false) {
         val currentSong = stablePlayerState.value.currentSong ?: return
-        lyricsStateHolder.fetchLyricsForSong(currentSong, forcePickResults, lyricsSourcePreference.value) { resId ->
+        lyricsStateHolder.fetchLyricsForSong(currentSong, forcePickResults) { resId ->
             context.getString(resId)
         }
     }

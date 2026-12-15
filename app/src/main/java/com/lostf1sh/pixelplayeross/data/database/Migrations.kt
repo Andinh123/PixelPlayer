@@ -199,3 +199,65 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         )
     }
 }
+
+/**
+ * v6 -> v7: server libraries are gone, link downloads take their place.
+ *
+ * Songs that lived on a server have no file behind them here, so they leave the library along with
+ * everything that pointed at them. Their negative or otherwise foreign ids never match a local song.
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val remoteSongs = "SELECT `id` FROM `songs` WHERE `source_type` != 0"
+        db.execSQL("DELETE FROM `song_artist_cross_ref` WHERE `song_id` IN ($remoteSongs)")
+        db.execSQL("DELETE FROM `favorites` WHERE `songId` IN ($remoteSongs)")
+        db.execSQL("DELETE FROM `lyrics` WHERE `songId` IN ($remoteSongs)")
+        db.execSQL("DELETE FROM `playlist_songs` WHERE `song_id` IN (SELECT CAST(`id` AS TEXT) FROM `songs` WHERE `source_type` != 0)")
+        db.execSQL("DELETE FROM `songs` WHERE `source_type` != 0")
+
+        db.execSQL("DROP TABLE IF EXISTS `navidrome_songs`")
+        db.execSQL("DROP TABLE IF EXISTS `navidrome_playlists`")
+        db.execSQL("DROP TABLE IF EXISTS `jellyfin_songs`")
+        db.execSQL("DROP TABLE IF EXISTS `jellyfin_playlists`")
+        db.execSQL("DROP TABLE IF EXISTS `offline_tracks`")
+
+        db.execSQL(
+            """
+                CREATE TABLE IF NOT EXISTS `link_downloads` (
+                    `source_key` TEXT NOT NULL,
+                    `attempt_id` TEXT NOT NULL,
+                    `url` TEXT NOT NULL,
+                    `title` TEXT,
+                    `artist` TEXT,
+                    `format` TEXT NOT NULL,
+                    `quality` TEXT NOT NULL,
+                    `state` TEXT NOT NULL,
+                    `progress_percent` INTEGER,
+                    `media_uri` TEXT,
+                    `size_bytes` INTEGER NOT NULL,
+                    `error_message` TEXT,
+                    `created_at` INTEGER NOT NULL,
+                    `updated_at` INTEGER NOT NULL,
+                    PRIMARY KEY(`source_key`)
+                )
+            """.trimIndent()
+        )
+    }
+}
+
+/** v7 -> v8: the library can be put in an order of the user's own. */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `song_order` " +
+                "(`song_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`song_id`))"
+        )
+    }
+}
+
+/** v8 -> v9: lyrics inside the audio files aren't used any more. Those that were saved are kept elsewhere. */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE `songs` SET `lyrics` = NULL")
+    }
+}

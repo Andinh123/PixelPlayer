@@ -51,10 +51,6 @@ fun CollapsibleCommonTopBar(
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     fadeSubtitleOnCollapse: Boolean = true,
-    enableCollapsedTitleWidthCompression: Boolean = true,
-    enableExpandedTitleWidthCompression: Boolean = true,
-    titleWidthCompressionThreshold: Dp? = null,
-    titleMinWidthAxis: Float = 78f,
     syncStatusBarWithContainer: Boolean = true,
     marqueeCollapsedTitle: Boolean = false,
     supportingContent: (@Composable () -> Unit)? = null,
@@ -126,10 +122,6 @@ fun CollapsibleCommonTopBar(
                 contentColor = contentColor,
                 subtitleColor = subtitleColor,
                 fadeSubtitleOnCollapse = fadeSubtitleOnCollapse,
-                enableCollapsedTitleWidthCompression = enableCollapsedTitleWidthCompression,
-                enableExpandedTitleWidthCompression = enableExpandedTitleWidthCompression,
-                titleWidthCompressionThreshold = titleWidthCompressionThreshold,
-                titleMinWidthAxis = titleMinWidthAxis,
                 marqueeCollapsedTitle = marqueeCollapsedTitle,
                 supportingContent = supportingContent
             )

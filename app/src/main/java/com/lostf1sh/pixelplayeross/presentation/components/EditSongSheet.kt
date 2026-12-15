@@ -67,6 +67,7 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import dev.shreyaspatil.capturable.capturable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -76,6 +77,7 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.media3.common.Player
 import com.lostf1sh.pixelplayeross.data.media.AudioMetadataReader
+import com.lostf1sh.pixelplayeross.data.artwork.CoverSearch
 import com.lostf1sh.pixelplayeross.data.media.CoverArtUpdate
 import com.lostf1sh.pixelplayeross.data.media.CustomMetadataChanges
 import com.lostf1sh.pixelplayeross.data.media.CustomMetadataField
@@ -163,6 +165,9 @@ private fun EditSongContent(
     var editedCoverArt by remember { mutableStateOf<CoverArtUpdate?>(null) }
     var isCoverArtDeleted by remember { mutableStateOf(false) }
     var showCoverArtCropper by remember { mutableStateOf(false) }
+    var showCoverSearch by remember { mutableStateOf(false) }
+    // The album's name before a cover from the search changed it, and the name it was changed to.
+    var albumBeforeCover by remember { mutableStateOf<Pair<String, String>?>(null) }
     var pendingCoverArtUri by remember { mutableStateOf<Uri?>(null) }
 
     var showInfoDialog by remember { mutableStateOf(false) }
@@ -230,6 +235,25 @@ private fun EditSongContent(
             originalCustomFields = embeddedMetadata?.customFields.orEmpty()
             customFields = embeddedMetadata?.customFields.orEmpty()
         }
+    }
+
+    if (showCoverSearch) {
+        CoverSearchSheet(
+            initialQuery = CoverSearch.queryFor(artist, title),
+            onPicked = { result, pickedAlbum ->
+                coverArtPreview = result.preview
+                editedCoverArt = result.update
+                isCoverArtDeleted = false
+                showCoverSearch = false
+                if (pickedAlbum.isNotEmpty()) {
+                    // Picking a second cover still goes back to the name from before the first.
+                    albumBeforeCover = albumBeforeCover?.takeIf { it.second == album }?.copy(second = pickedAlbum)
+                        ?: (album to pickedAlbum)
+                    album = pickedAlbum
+                }
+            },
+            onDismiss = { showCoverSearch = false }
+        )
     }
 
     if (showCoverArtCropper && pendingCoverArtUri != null) {
@@ -339,6 +363,7 @@ private fun EditSongContent(
                     albumArtUri = song.albumArtUriString,
                     preview = coverArtPreview,
                     isDeleted = isCoverArtDeleted,
+                    onFindOnline = { showCoverSearch = true },
                     onPickNewArt = {
                         pickCoverArtLauncher.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -353,6 +378,9 @@ private fun EditSongContent(
                         coverArtPreview = null
                         editedCoverArt = null
                         isCoverArtDeleted = false
+                        // The name came with the cover, unless it was changed by hand since.
+                        albumBeforeCover?.let { (before, picked) -> if (album == picked) album = before }
+                        albumBeforeCover = null
                     }
                 )
             }
@@ -846,6 +874,7 @@ private fun CoverArtEditorCard(
     preview: ImageBitmap?,
     isDeleted: Boolean,
     onPickNewArt: () -> Unit,
+    onFindOnline: () -> Unit,
     onDelete: () -> Unit,
     onReset: () -> Unit,
 ) {
@@ -958,6 +987,11 @@ private fun CoverArtEditorCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
             ) {
+                FilledTonalButton(onClick = onFindOnline) {
+                    Icon(Icons.Rounded.Search, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.cover_search_open), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 FilledTonalButton(onClick = onPickNewArt) {
                     Icon(Icons.Rounded.Image, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))

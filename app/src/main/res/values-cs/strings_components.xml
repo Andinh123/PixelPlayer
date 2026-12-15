@@ -110,7 +110,6 @@
     <string name="song_info_tone_alarm_label">zvuk budíku</string>
     <string name="song_info_ringtone_permission_prompt">Povolte úpravu systémových nastavení a pak se vraťte do PixelPlayerOSS. Nastavení zvuku se dokončí automaticky.</string>
     <string name="song_info_ringtone_permission_missing">Úprava systémových nastavení nebyla povolena.</string>
-    <string name="song_info_ringtone_local_only">Jako vyzvánění lze použít jen místní skladby.</string>
     <string name="song_info_ringtone_missing_file">Tento zvukový soubor se nepodařilo připravit pro použití jako vyzvánění.</string>
     <string name="song_info_ringtone_failed">Vyzvánění se nepodařilo nastavit: %1$s</string>
     <string name="song_info_label_duration">Délka</string>
@@ -119,7 +118,6 @@
     <string name="cd_genre_icon">Žánr</string>
     <string name="cd_artist_icon">Interpret</string>
     <string name="cd_audio_format_icon">Zvukový formát</string>
-    <string name="cd_provider_icon">Poskytovatel</string>
     <string name="cd_file_icon">Soubor</string>
     <string name="cd_edit_song_metadata">Upravit metadata skladby</string>
     <string name="cd_remove_from_favorites">Odebrat z oblíbených</string>

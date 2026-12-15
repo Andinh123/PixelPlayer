@@ -1,7 +1,6 @@
 
 package com.lostf1sh.pixelplayeross.presentation.screens
 
-import com.lostf1sh.pixelplayeross.ui.theme.rememberDisplayFont
 
 import android.Manifest
 import android.app.Activity
@@ -134,10 +133,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
@@ -1588,7 +1584,6 @@ fun LibraryLayoutPage(
 }
 
 @Composable
-@OptIn(ExperimentalTextApi::class)
 fun LibraryHeaderPreview(isCompact: Boolean, previewHeight: Dp = 180.dp, cornerRadius: Dp = 24.dp) {
     val gradientColors = listOf(
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
@@ -1624,23 +1619,6 @@ fun LibraryHeaderPreview(isCompact: Boolean, previewHeight: Dp = 180.dp, cornerR
                 label = "HeaderPreviewAnim"
             ) { compact ->
                 if (compact) {
-                    val compactTitleFontFamily = rememberDisplayFont {
-                        FontFamily(
-                            Font(
-                                resId = R.font.gflex_variable,
-                                variationSettings = FontVariation.Settings(
-                                    FontVariation.weight(800),
-                                    FontVariation.width(100f),
-                                    FontVariation.slant(-10f),
-                                    FontVariation.Setting("ROND", 46f),
-                                    FontVariation.Setting("XTRA", 520f),
-                                    FontVariation.Setting("YOPQ", 90f),
-                                    FontVariation.Setting("YTLC", 505f)
-                                )
-                            )
-                        )
-                    }
-
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -1661,7 +1639,7 @@ fun LibraryHeaderPreview(isCompact: Boolean, previewHeight: Dp = 180.dp, cornerR
                                 ) {
                                     Text(
                                         text = stringResource(R.string.tab_songs),
-                                        fontFamily = compactTitleFontFamily,
+                                        fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         fontSize = 32.sp,
                                         letterSpacing = (-0.2).sp,

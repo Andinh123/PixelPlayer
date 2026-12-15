@@ -48,7 +48,6 @@
     <string name="cd_play_selected_albums">Riproduci gli album selezionati</string>
     <string name="cd_play_selected_albums_next">Riproduci dopo gli album selezionati</string>
     <string name="cd_play_song_action">Riproduci brano</string>
-    <string name="cd_provider_icon">Provider</string>
     <string name="cd_remove_from_favorites">Rimuovi dai preferiti</string>
     <string name="cd_repeat">Ripeti</string>
     <string name="cd_replaygain_album">ReplayGain album</string>
@@ -138,7 +137,6 @@
     <string name="song_info_label_duration">Durata</string>
     <string name="song_info_label_song_metadata">Info brano</string>
     <string name="song_info_ringtone_failed">Impossibile cambiare suono: %1$s</string>
-    <string name="song_info_ringtone_local_only">Solo i brani locali possono essere usati come suoni di sistema.</string>
     <string name="song_info_ringtone_missing_file">Impossibile preparare questo file audio.</string>
     <string name="song_info_ringtone_permission_missing">Modifica impostazioni di sistema non attivata.</string>
     <string name="song_info_set_as_short">Imposta</string>

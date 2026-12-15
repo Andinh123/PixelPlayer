@@ -114,7 +114,10 @@ import androidx.navigation.NavHostController
 import com.lostf1sh.pixelplayeross.R
 import com.lostf1sh.pixelplayeross.data.diagnostics.AdvancedPerformanceDiagnostics
 import com.lostf1sh.pixelplayeross.data.repository.MusicRepository
+import com.lostf1sh.pixelplayeross.presentation.components.LinkDownloadSheet
 import com.lostf1sh.pixelplayeross.presentation.components.MiniPlayerHeight
+import com.lostf1sh.pixelplayeross.presentation.viewmodel.LinkDownloadsViewModel
+import com.lostf1sh.pixelplayeross.presentation.viewmodel.YouTubeSearchViewModel
 import com.lostf1sh.pixelplayeross.presentation.components.PlaylistBottomSheet
 import com.lostf1sh.pixelplayeross.presentation.components.PlaylistCover
 import com.lostf1sh.pixelplayeross.presentation.components.resolveMainScreenBottomGradientHeight
@@ -148,7 +151,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.zIndex
 import com.lostf1sh.pixelplayeross.data.model.Genre
-import com.lostf1sh.pixelplayeross.data.offline.CloudOfflineRepository
 import com.lostf1sh.pixelplayeross.presentation.components.AlbumMultiSelectionOptionSheet
 import com.lostf1sh.pixelplayeross.presentation.components.EditMultipleSongsSheet
 import com.lostf1sh.pixelplayeross.presentation.components.GenreMultiSelectionOptionSheet
@@ -158,7 +160,6 @@ import com.lostf1sh.pixelplayeross.presentation.components.PlaylistMultiSelectio
 import com.lostf1sh.pixelplayeross.presentation.components.DeletePlaylistsConfirmationDialog
 import com.lostf1sh.pixelplayeross.presentation.components.subcomps.SelectionActionRow
 import com.lostf1sh.pixelplayeross.presentation.components.subcomps.SelectionCountPill
-import com.lostf1sh.pixelplayeross.presentation.viewmodel.CloudDownloadsViewModel
 import androidx.compose.runtime.State
 import androidx.compose.ui.unit.Dp
 
@@ -178,7 +179,6 @@ fun SearchScreen(
     playlistViewModel: PlaylistViewModel = hiltViewModel(),
     navController: NavHostController,
     onSearchBarActiveChange: (Boolean) -> Unit = {},
-    cloudDownloadsViewModel: CloudDownloadsViewModel = hiltViewModel()
 ) {
     val searchScreenEnteredAt = remember { android.os.SystemClock.elapsedRealtime() }
     var searchQuery by rememberSaveable { mutableStateOf(playerViewModel.searchQuery) }
@@ -220,6 +220,32 @@ fun SearchScreen(
     val selectedGenreIds = remember(selectedGenres) { selectedGenres.mapTo(HashSet()) { it.id } }
     val isGenreSelectionMode = selectedGenres.isNotEmpty()
     var showGenreMultiSelectionSheet by remember { mutableStateOf(false) }
+
+    val youTubeViewModel: YouTubeSearchViewModel = hiltViewModel()
+    val linkDownloadsViewModel: LinkDownloadsViewModel = hiltViewModel()
+    val youTubeState by youTubeViewModel.uiState.collectAsStateWithLifecycle()
+    val linkDownloads by linkDownloadsViewModel.uiState.collectAsStateWithLifecycle()
+    val linkPrompt by linkDownloadsViewModel.prompt.collectAsStateWithLifecycle()
+    val linkPreset by linkDownloadsViewModel.preset.collectAsStateWithLifecycle()
+    var isYouTube by rememberSaveable { mutableStateOf(true) }
+    linkPrompt?.let { prompt ->
+        LinkDownloadSheet(
+            prompt = prompt,
+            preset = linkPreset,
+            onPresetChange = linkDownloadsViewModel::setPreset,
+            onDownload = { link ->
+                linkDownloadsViewModel.download(link)
+                linkDownloadsViewModel.dismissPrompt()
+                playerViewModel.sendToast(context.getString(R.string.link_download_started))
+            },
+            onDownloadAll = {},
+            onPlay = { uri ->
+                linkDownloadsViewModel.dismissPrompt()
+                playerViewModel.playExternalUri(uri)
+            },
+            onDismiss = linkDownloadsViewModel::dismissPrompt
+        )
+    }
 
     val anySelectionMode =
         isSongSelectionMode || isPlaylistSelectionMode || isAlbumSelectionMode || isGenreSelectionMode
@@ -388,7 +414,9 @@ fun SearchScreen(
                                     playerViewModel.updateSearchQuery(it)
                                 },
                                 onSearch = { query ->
-                                    if (query.isNotBlank()) {
+                                    if (isYouTube) {
+                                        youTubeViewModel.search(query)
+                                    } else if (query.isNotBlank()) {
                                         playerViewModel.onSearchQuerySubmitted(query)
                                     }
                                     keyboardController?.hide()
@@ -397,7 +425,9 @@ fun SearchScreen(
                                 onExpandedChange = {},
                                 placeholder = {
                                     Text(
-                                        stringResource(R.string.search_placeholder),
+                                        stringResource(
+                                            if (isYouTube) R.string.youtube_search_hint else R.string.search_placeholder
+                                        ),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -464,8 +494,38 @@ fun SearchScreen(
                 }
             }
 
+            SearchSourceSwitch(
+                isYouTube = isYouTube,
+                onChange = { youTube ->
+                    if (anySelectionMode) {
+                        multiSelectionState.clearSelection()
+                        playlistSelectionState.clearSelection()
+                        selectedAlbums = persistentListOf()
+                        selectedGenres = persistentListOf()
+                    }
+                    isYouTube = youTube
+                },
+                modifier = Modifier.padding(start = 24.dp, top = 10.dp, end = 24.dp)
+            )
+
             val showGenreBrowse by remember(searchQuery) { derivedStateOf { searchQuery.isBlank() } }
-            AnimatedContent(
+            if (isYouTube) {
+                val downloads = remember(linkDownloads) {
+                    (linkDownloads.active + linkDownloads.waiting + linkDownloads.completed)
+                        .associate { it.sourceKey to it.status }
+                }
+                YouTubeSearchPane(
+                    state = youTubeState,
+                    downloads = downloads,
+                    playingId = stablePlayerState.currentSong?.id,
+                    bottomBarHeight = bottomBarHeightDp,
+                    onListen = { video ->
+                        keyboardController?.hide()
+                        youTubeViewModel.listen(video, playerViewModel::playExternalSong)
+                    },
+                    onDownload = { video -> linkDownloadsViewModel.openPrompt(video.link.url) }
+                )
+            } else AnimatedContent(
                 targetState = showGenreBrowse,
                 transitionSpec = {
                     val switchingToGenre = targetState
@@ -820,19 +880,6 @@ fun SearchScreen(
             },
             onShareAll = {
                 playerViewModel.shareSelectedAsZip(selectedSongs)
-                showMultiSelectionSheet = false
-            },
-            onDownloadAll = {
-                val cloudSongCount = CloudOfflineRepository.downloadCandidates(selectedSongs).size
-                cloudDownloadsViewModel.downloadSelected(selectedSongs)
-                multiSelectionState.clearSelection()
-                playerViewModel.sendToast(
-                    context.resources.getQuantityString(
-                        R.plurals.cloud_download_selected_started,
-                        cloudSongCount,
-                        cloudSongCount
-                    )
-                )
                 showMultiSelectionSheet = false
             },
             onDeleteAll = { deleteActivity, onComplete ->

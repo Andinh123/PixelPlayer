@@ -399,6 +399,34 @@ class MusicDaoTest {
     }
 
     @Test
+    fun customOrder_startsNewestFirstAndKeepsWhatWasDragged() = runTest {
+        fun song(id: Long, addedAt: Long) =
+            createSongEntity(id, "Song $id", "Artist", "Album", "/music/$id.mp3").copy(dateAdded = addedAt)
+
+        suspend fun assertOrder(vararg ids: Long) {
+            assertEquals(ids.toList(), musicDao.getSongIdsSorted(emptyList(), false, "song_custom", 0))
+            assertEquals(ids.toList(), musicDao.getSongsPaginated(emptyList(), false, "song_custom", 0).loadIds())
+            assertEquals(
+                ids.toList(),
+                musicDao.getSongsPage(emptyList(), false, "song_custom", 0, 100, 0).map(SongEntity::id)
+            )
+            assertEquals(ids.toList(), musicDao.getCustomSongOrder())
+        }
+
+        insertSongsWithParents(listOf(song(1, 10), song(2, 20), song(3, 30)))
+        assertOrder(3, 2, 1)
+
+        musicDao.moveSongInCustomOrder(songId = 1, afterId = 3, beforeId = 2)
+        assertOrder(3, 1, 2)
+
+        // New songs go on top, and take their place with the next move.
+        insertSongsWithParents(listOf(song(4, 5)))
+        assertOrder(4, 3, 1, 2)
+        musicDao.moveSongInCustomOrder(songId = 2, afterId = null, beforeId = 4)
+        assertOrder(2, 4, 3, 1)
+    }
+
+    @Test
     fun secondaryAlbumSort_groupsAlbumsWithinEachArtistInPageAndQueueOrder() = runTest {
         insertSongsWithParents(
             listOf(

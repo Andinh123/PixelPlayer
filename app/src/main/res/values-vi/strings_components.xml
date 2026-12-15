@@ -119,7 +119,6 @@
     <string name="song_info_tone_alarm_label">âm báo thức</string>
     <string name="song_info_ringtone_permission_prompt">Bật quyền Thay đổi cài đặt hệ thống, sau đó quay lại PixelPlayerOSS để tự động hoàn tất.</string>
     <string name="song_info_ringtone_permission_missing">Quyền Thay đổi cài đặt hệ thống chưa được bật.</string>
-    <string name="song_info_ringtone_local_only">Chỉ các bài hát cục bộ mới có thể dùng làm nhạc chuông.</string>
     <string name="song_info_ringtone_missing_file">Không thể chuẩn bị tệp âm thanh này để làm nhạc chuông.</string>
     <string name="song_info_ringtone_failed">Không thể đặt nhạc chuông: %1$s</string>
     <string name="song_info_label_duration">Thời lượng</string>
@@ -129,7 +128,6 @@
     <string name="cd_album_icon">Album</string>
     <string name="cd_artist_icon">Nghệ sĩ</string>
     <string name="cd_audio_format_icon">Định dạng âm thanh</string>
-    <string name="cd_provider_icon">Nguồn cung cấp</string>
     <string name="cd_file_icon">Tệp</string>
     <string name="cd_edit_song_metadata">Chỉnh sửa siêu dữ liệu bài hát</string>
     <string name="cd_remove_from_favorites">Xóa khỏi yêu thích</string>

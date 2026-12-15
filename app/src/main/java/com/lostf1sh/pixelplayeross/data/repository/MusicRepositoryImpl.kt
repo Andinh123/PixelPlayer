@@ -83,7 +83,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
-import com.lostf1sh.pixelplayeross.data.jellyfin.JellyfinRepository
 import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -99,8 +98,7 @@ class MusicRepositoryImpl @Inject constructor(
     private val songRepository: SongRepository,
     private val favoritesDao: FavoritesDao,
     private val artistImageRepository: ArtistImageRepository,
-    private val folderTreeBuilder: FolderTreeBuilder,
-    private val jellyfinRepository: JellyfinRepository? = null
+    private val folderTreeBuilder: FolderTreeBuilder
 ) : MusicRepository {
 
     companion object {
@@ -322,10 +320,6 @@ class MusicRepositoryImpl @Inject constructor(
 
     override fun getSongCountFlow(): Flow<Int> {
         return musicDao.getSongCount().distinctUntilChanged()
-    }
-
-    override fun getCloudSongCountFlow(): Flow<Int> {
-        return musicDao.getCloudSongCount().distinctUntilChanged()
     }
 
     override suspend fun getRandomSongs(limit: Int): List<Song> = withContext(Dispatchers.IO) {
@@ -871,51 +865,15 @@ class MusicRepositoryImpl @Inject constructor(
 
     override suspend fun setFavoriteStatus(songId: String, isFavorite: Boolean) = withContext(Dispatchers.IO) {
         val id = songId.toLongOrNull() ?: return@withContext
-        val repo = jellyfinRepository
-        val jellyfinId = if (id < 0L && repo != null) {
-            val contentUri = musicDao.getJellyfinContentUriBySongId(id)
-            contentUri?.removePrefix("jellyfin://")
-                ?.takeIf { it.isNotBlank() && it != contentUri }
-        } else {
-            null
-        }
-
-        val writeLocalFavorite: suspend () -> Unit = {
-            if (isFavorite) {
-                favoritesDao.setFavorite(
-                    com.lostf1sh.pixelplayeross.data.database.FavoritesEntity(
-                        songId = id,
-                        isFavorite = true
-                    )
+        if (isFavorite) {
+            favoritesDao.setFavorite(
+                com.lostf1sh.pixelplayeross.data.database.FavoritesEntity(
+                    songId = id,
+                    isFavorite = true
                 )
-            } else {
-                favoritesDao.removeFavorite(id)
-            }
-        }
-
-        if (jellyfinId != null && repo != null) {
-            // Record the account-bound mutation, update Room, and launch the push atomically under
-            // localFavoritesMutex; if the Room write fails or is cancelled, clean up immediately so
-            // later sync passes are never blocked for this song.
-            repo.withLocalFavoriteLock {
-                val token = repo.recordLocalFavoriteMutation(jellyfinId, isFavorite)
-                var pushLaunched = false
-                try {
-                    writeLocalFavorite()
-                    if (token != null) {
-                        repositoryScope.launch {
-                            repo.pushFavoriteChange(jellyfinId, isFavorite, token)
-                        }
-                        pushLaunched = true
-                    }
-                } finally {
-                    if (token != null && !pushLaunched) {
-                        repo.clearLocalFavoriteMutation(jellyfinId, isFavorite, token)
-                    }
-                }
-            }
+            )
         } else {
-            writeLocalFavorite()
+            favoritesDao.removeFavorite(id)
         }
     }
 
@@ -1128,6 +1086,19 @@ class MusicRepositoryImpl @Inject constructor(
             )?.storageKey
         )
     }
+
+    override suspend fun getCustomSongPositions() =
+        withContext(Dispatchers.IO) { musicDao.getSongPositions() }
+
+    override suspend fun restoreCustomSongPositions(
+        positions: List<com.lostf1sh.pixelplayeross.data.database.SongOrderEntity>
+    ) = withContext(Dispatchers.IO) { musicDao.restoreSongPositions(positions) }
+
+    override suspend fun moveSongInCustomOrder(songId: Long, afterId: Long?, beforeId: Long?) =
+        withContext(Dispatchers.IO) { musicDao.moveSongInCustomOrder(songId, afterId, beforeId) }
+
+    override suspend fun moveSongToEdgeOfCustomOrder(songId: Long, toTop: Boolean) =
+        withContext(Dispatchers.IO) { musicDao.moveSongToEdgeOfCustomOrder(songId, toTop) }
 
     override suspend fun getFavoriteSongIdsSorted(
         sortOption: SortOption,

@@ -11,7 +11,6 @@
     <string name="presentation_batch_f_sync_phase_saving_db">Ukládání do databáze</string>
     <string name="presentation_batch_f_sync_phase_scanning_lrc">Hledání souborů s texty</string>
     <string name="presentation_batch_f_sync_phase_cleaning_cache">Čištění mezipaměti obalů alb</string>
-    <string name="presentation_batch_f_sync_phase_syncing_cloud">Synchronizace cloudových zdrojů</string>
     <string name="presentation_batch_f_sync_phase_completing">Dokončování synchronizace</string>
     <string name="presentation_batch_f_sync_progress_detailed">%1$s • %2$d %% (%3$d/%4$d)</string>
     <string name="presentation_batch_f_refresh_lyrics_title">Aktualizovat texty skladeb</string>

@@ -209,7 +209,7 @@ private fun IntroSlide(
             Text(
                 text = stringResource(R.string.recap_tap_hint),
                 style = MaterialTheme.typography.labelLarge,
-                fontFamily = rememberRecapFlexFont(weight = 620, width = 106f),
+                fontWeight = FontWeight(620),
                 color = palette.content
             )
             Icon(
@@ -268,7 +268,7 @@ private fun MinutesSlide(
                 text = pluralStringResource(R.plurals.recap_minutes_unit, minutesForPlural),
                 modifier = Modifier.recapReveal(reveal, order = 2),
                 style = MaterialTheme.typography.headlineMedium,
-                fontFamily = rememberRecapFlexFont(weight = 720, width = 114f),
+                fontWeight = FontWeight(720),
                 color = palette.content
             )
             val equivalent = when {
@@ -664,7 +664,7 @@ private fun DedicationSlide(
                 text = pluralStringResource(R.plurals.recap_streak_unit, streak),
                 modifier = Modifier.recapReveal(reveal, order = 2),
                 style = MaterialTheme.typography.headlineMedium,
-                fontFamily = rememberRecapFlexFont(weight = 720, width = 114f),
+                fontWeight = FontWeight(720),
                 color = palette.content
             )
             Spacer(Modifier.height(28.dp))
@@ -718,7 +718,7 @@ private fun DedicationSlide(
                         Text(
                             text = first.title,
                             style = MaterialTheme.typography.titleMedium,
-                            fontFamily = rememberRecapFlexFont(weight = 720, width = 106f),
+                            fontWeight = FontWeight(720),
                             color = palette.content,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -829,7 +829,7 @@ private fun GenresSlide(
                             Text(
                                 text = NumberFormat.getIntegerInstance(locale).format(index + 1),
                                 style = MaterialTheme.typography.labelLarge,
-                                fontFamily = rememberRecapFlexFont(weight = 820, width = 110f),
+                                fontWeight = FontWeight(820),
                                 color = if (index == 0) palette.onAccent else palette.content
                             )
                         }
@@ -837,7 +837,7 @@ private fun GenresSlide(
                             text = genre.name,
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleMedium,
-                            fontFamily = rememberRecapFlexFont(weight = 680, width = 106f),
+                            fontWeight = FontWeight(680),
                             color = palette.content,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -845,7 +845,7 @@ private fun GenresSlide(
                         Text(
                             text = percent.format(genre.share.toDouble()),
                             style = MaterialTheme.typography.labelLarge,
-                            fontFamily = rememberRecapFlexFont(weight = 720, width = 104f),
+                            fontWeight = FontWeight(720),
                             color = palette.content
                         )
                     }

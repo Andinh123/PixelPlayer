@@ -117,6 +117,8 @@ class MetadataEditStateHolder @Inject constructor(
             )
         }
 
+        val lyricsBefore = setOf(song.lyrics.orEmpty().trim(), readLyricsTag(song))
+
         val result = songMetadataEditor.editSongMetadata(
             newTitle = newTitle,
             newArtist = newArtist,
@@ -143,7 +145,11 @@ class MetadataEditStateHolder @Inject constructor(
                 result.updatedAlbumArtUri ?: song.albumArtUriString
             }
             
-            if (normalizedLyrics != null) {
+            // Only what was typed counts as chosen by the user. Saving a new cover must not turn the
+            // lyrics that merely were in the form into ones that are never replaced.
+            if (normalizedLyrics.orEmpty() in lyricsBefore) {
+                Timber.tag("MetadataEditStateHolder").d("Lyrics weren't edited")
+            } else if (normalizedLyrics != null) {
                 musicRepository.updateLyrics(resolvedSongId, normalizedLyrics)
             } else {
                 musicRepository.resetLyrics(resolvedSongId)
@@ -203,6 +209,11 @@ class MetadataEditStateHolder @Inject constructor(
             else -> false
         }
     }
+
+    /** The lyrics in the file, which the edit form starts with when there are no others. */
+    private fun readLyricsTag(song: Song): String = runCatching {
+        com.lostf1sh.pixelplayeross.data.media.AudioMetadataReader.read(java.io.File(song.path), readArtwork = false)
+    }.getOrNull()?.lyrics.orEmpty().trim()
 
     private fun resolveSongIdForMetadataEdit(song: Song): Long? {
         song.id.toLongOrNull()?.let { return it }

@@ -134,15 +134,7 @@ fun SongPickerContent(
     onConfirm: (Set<String>) -> Unit,
     playerViewModel: PlayerViewModel = sharedPlayerViewModel()
 ) {
-    val storageFilter by playerViewModel.playlistPickerStorageFilter.collectAsStateWithLifecycle()
-    val hasCloudSongs by playerViewModel.hasCloudSongsFlow.collectAsStateWithLifecycle()
-    val showCloudFilter = hasCloudSongs != false
 
-    LaunchedEffect(hasCloudSongs, storageFilter) {
-        if (hasCloudSongs == false && storageFilter != StorageFilter.OFFLINE) {
-            playerViewModel.setPlaylistPickerStorageFilter(StorageFilter.OFFLINE)
-        }
-    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -162,86 +154,7 @@ fun SongPickerContent(
             }
         },
         bottomBar = {
-            if (showCloudFilter) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    val tabs = listOf(
-                        StorageFilter.OFFLINE to R.string.library_storage_filter_offline,
-                        StorageFilter.ONLINE to R.string.library_storage_filter_online
-                    )
-                    val selectedTabIndex = tabs.indexOfFirst { it.first == storageFilter }.coerceAtLeast(0)
-
-                    PrimaryTabRow(
-                        selectedTabIndex = selectedTabIndex,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .padding(5.dp),
-                        containerColor = Color.Transparent,
-                        divider = {},
-                        indicator = {}
-                    ) {
-                        tabs.forEachIndexed { index, (filter, labelRes) ->
-                            TabAnimation(
-                                index = index,
-                                title = stringResource(labelRes),
-                                selectedIndex = selectedTabIndex,
-                                onClick = { playerViewModel.setPlaylistPickerStorageFilter(filter) },
-                                transformOrigin = if (index == 0) TransformOrigin(0f, 0.5f) else TransformOrigin(1f, 0.5f)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    if (filter == StorageFilter.OFFLINE) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_phonef),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Cloud,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(labelRes),
-                                        fontFamily = RoundedSans,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(end = 4.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    FilledIconButton(
-                        onClick = { onConfirm(selectedSongIds.filterValues { it }.keys) },
-                        modifier = Modifier.size(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
-                    ) {
-                        Icon(
-                            Icons.Rounded.Check,
-                            contentDescription = stringResource(R.string.cd_confirm_add_songs),
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
-            } else {
+            run {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -276,7 +189,7 @@ fun SongPickerContent(
             selectedSongIds = selectedSongIds,
             modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding()),
             contentPadding = PaddingValues(
-                bottom = if (showCloudFilter) 120.dp else 128.dp,
+                bottom = 128.dp,
                 top = 8.dp
             ),
             playerViewModel = playerViewModel
@@ -293,7 +206,6 @@ fun SongPickerSelectionPane(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var favoritesOnly by remember { mutableStateOf(false) }
-    val storageFilter by playerViewModel.playlistPickerStorageFilter.collectAsStateWithLifecycle()
     
     val pagedSongs = playerViewModel.playlistPickerSongs.collectAsLazyPagingItems()
     val pagedFavoriteSongs = playerViewModel.playlistPickerFavoriteSongs.collectAsLazyPagingItems()
@@ -302,21 +214,8 @@ fun SongPickerSelectionPane(
     val searchResultsInitialValue: List<Song>? = remember(searchQuery) {
         if (searchQuery.isBlank()) emptyList() else null
     }
-    val searchResults by remember(searchQuery, playerViewModel, storageFilter) {
+    val searchResults by remember(searchQuery, playerViewModel) {
         playerViewModel.searchSongs(searchQuery)
-            .map { songs ->
-                when (storageFilter) {
-                    StorageFilter.OFFLINE -> songs.filter { s ->
-                        s.navidromeId == null && s.jellyfinId == null
-                    }
-
-                    StorageFilter.ONLINE -> songs.filter { s ->
-                        s.navidromeId != null || s.jellyfinId != null
-                    }
-
-                    else -> songs
-                }
-            }
             .map<List<Song>, List<Song>?> { it }
     }.collectAsStateWithLifecycle(initialValue = searchResultsInitialValue)
 
@@ -411,7 +310,7 @@ fun SongPickerSelectionPane(
                     selectedSongIds = selectedSongIds,
                     albumShape = albumShape,
                     tabId = LibraryTabId.LIKED,
-                    storageFilter = storageFilter,
+                    storageFilter = StorageFilter.OFFLINE,
                     modifier = Modifier.weight(1f),
                     contentPadding = contentPadding
                 )
@@ -422,7 +321,7 @@ fun SongPickerSelectionPane(
                     selectedSongIds = selectedSongIds,
                     albumShape = albumShape,
                     tabId = LibraryTabId.SONGS,
-                    storageFilter = storageFilter,
+                    storageFilter = StorageFilter.OFFLINE,
                     modifier = Modifier.weight(1f),
                     contentPadding = contentPadding
                 )
@@ -518,7 +417,7 @@ fun SongPickerPagingList(
         pagedSongs.itemCount == 0 && pagedSongs.loadState.refresh is LoadState.NotLoading && pagedSongs.loadState.append.endOfPaginationReached -> {
             SongPickerEmptyState(
                 tabId = tabId,
-                storageFilter = storageFilter,
+                storageFilter = StorageFilter.OFFLINE,
                 modifier = modifier.padding(bottom = contentPadding.calculateBottomPadding())
             )
         }

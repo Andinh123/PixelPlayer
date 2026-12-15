@@ -2,7 +2,6 @@
 
 package com.lostf1sh.pixelplayeross.presentation.screens
 
-import com.lostf1sh.pixelplayeross.ui.theme.rememberDisplayFont
 
 import android.content.ClipData
 import android.widget.Toast
@@ -125,13 +124,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
@@ -177,7 +173,6 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 fun AudioBookmarksScreen(
     navController: NavController,
     playerViewModel: PlayerViewModel,
-    onOpenSidebar: () -> Unit,
     bookmarksViewModel: AudioBookmarksViewModel = hiltViewModel()
 ) {
     val bookmarks by bookmarksViewModel.allBookmarks.collectAsStateWithLifecycle()
@@ -343,11 +338,7 @@ fun AudioBookmarksScreen(
                     query = query,
                     onQueryChange = { query = it },
                     surfaceFraction = topBarSurfaceFraction,
-                    onNavigationClick = {
-                        if (!navController.popBackStack()) {
-                            onOpenSidebar()
-                        }
-                    },
+                    onNavigationClick = { navController.popBackStack() },
                     onClearQuery = { query = "" },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -867,34 +858,11 @@ private fun rememberBookmarkTitleTreatment(
     val outlineStroke = remember(density) {
         Stroke(width = with(density) { 1.35.dp.toPx() })
     }
-    val roundedFlexFont = rememberBookmarkFlexFont(
-        weight = 480,
-        width = 112f,
-        slant = 0f,
-        rond = 100f
-    )
-    val flexItalicFont = rememberBookmarkFlexFont(
-        weight = 800,
-        width = 132f,
-        slant = -9f,
-        rond = 78f
-    )
-    val outlineFont = rememberBookmarkGenreFont(
-        weight = 700,
-        width = 110f,
-        grade = 0
-    )
-    val condensedItalicFont = rememberBookmarkFlexFont(
-        weight = 700,
-        width = 96f,
-        slant = -7f,
-        rond = 24f
-    )
     val variant = remember(visualIndex) { Math.floorMod(visualIndex, 4) }
 
     return when (variant) {
         0 -> BookmarkTitleTreatment(
-            fontFamily = roundedFlexFont,
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight.Normal,
             fontStyle = FontStyle.Normal,
             fontSizeSp = 21,
@@ -904,7 +872,7 @@ private fun rememberBookmarkTitleTreatment(
         )
 
         1 -> BookmarkTitleTreatment(
-            fontFamily = flexItalicFont,
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight.ExtraBold,
             fontStyle = FontStyle.Italic,
             fontSizeSp = 25,
@@ -913,7 +881,7 @@ private fun rememberBookmarkTitleTreatment(
         )
 
         2 -> BookmarkTitleTreatment(
-            fontFamily = outlineFont,
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight.Bold,
             fontStyle = FontStyle.Normal,
             fontSizeSp = 31,
@@ -924,7 +892,7 @@ private fun rememberBookmarkTitleTreatment(
         )
 
         else -> BookmarkTitleTreatment(
-            fontFamily = condensedItalicFont,
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight.Bold,
             fontStyle = FontStyle.Italic,
             fontSizeSp = 25,
@@ -933,53 +901,6 @@ private fun rememberBookmarkTitleTreatment(
         )
     }
 }
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-private fun rememberBookmarkFlexFont(
-    weight: Int,
-    width: Float,
-    slant: Float,
-    rond: Float
-): FontFamily =
-    rememberDisplayFont(weight, width, slant, rond) {
-        FontFamily(
-            Font(
-                resId = R.font.gflex_variable,
-                weight = FontWeight(weight),
-                variationSettings = FontVariation.Settings(
-                    FontVariation.weight(weight),
-                    FontVariation.width(width),
-                    FontVariation.slant(slant),
-                    FontVariation.Setting("ROND", rond),
-                    FontVariation.Setting("XTRA", 520f),
-                    FontVariation.Setting("YOPQ", 90f),
-                    FontVariation.Setting("YTLC", 505f)
-                )
-            )
-        )
-    }
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-private fun rememberBookmarkGenreFont(
-    weight: Int,
-    width: Float,
-    grade: Int
-): FontFamily =
-    rememberDisplayFont(weight, width, grade) {
-        FontFamily(
-            Font(
-                resId = R.font.genre_variable,
-                weight = FontWeight(weight),
-                variationSettings = FontVariation.Settings(
-                    FontVariation.weight(weight),
-                    FontVariation.width(width),
-                    FontVariation.grade(grade)
-                )
-            )
-        )
-    }
 
 private data class BookmarksCollapsibleTopBarState(
     val lazyListState: LazyListState,
@@ -1583,17 +1504,8 @@ private fun BookmarkFolderCard(
             folder.song.album
         ).filter { it.isNotBlank() }.joinToString(" - ")
     }
-    val supportingFont = rememberBookmarkFlexFont(
-        weight = 560,
-        width = 106f,
-        slant = 0f,
-        rond = 100f
-    )
-    val monoFont = rememberBookmarkGenreFont(
-        weight = 680,
-        width = 94f,
-        grade = 30
-    )
+    val supportingFont: FontFamily = FontFamily.Default
+    val monoFont: FontFamily = FontFamily.Default
     val backgroundBrush = remember(songScheme) {
         Brush.linearGradient(
             listOf(

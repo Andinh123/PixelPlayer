@@ -48,7 +48,6 @@
     <string name="cd_play_selected_albums">Putar album terpilih</string>
     <string name="cd_play_selected_albums_next">Putar album terpilih berikutnya</string>
     <string name="cd_play_song_action">Putar lagu</string>
-    <string name="cd_provider_icon">Penyedia</string>
     <string name="cd_remove_from_favorites">Hapus dari favorit</string>
     <string name="cd_repeat">Ulangi</string>
     <string name="cd_replaygain_album">ReplayGain album</string>
@@ -138,7 +137,6 @@
     <string name="song_info_label_duration">Durasi</string>
     <string name="song_info_label_song_metadata">Info lagu</string>
     <string name="song_info_ringtone_failed">Tidak dapat mengubah suara: %1$s</string>
-    <string name="song_info_ringtone_local_only">Hanya lagu lokal yang dapat digunakan sebagai suara sistem.</string>
     <string name="song_info_ringtone_missing_file">Tidak dapat menyiapkan file audio ini.</string>
     <string name="song_info_ringtone_permission_missing">Ubah setelan sistem belum diaktifkan.</string>
     <string name="song_info_set_as_short">Jadikan</string>

@@ -36,7 +36,6 @@ import androidx.core.graphics.ColorUtils
 val LocalPixelPlayerDarkTheme = staticCompositionLocalOf { false }
 val LocalPixelPlayerAmoledTheme = staticCompositionLocalOf { false }
 val LocalShowScrollbar = staticCompositionLocalOf { true }
-internal val LocalUseSystemFont = staticCompositionLocalOf { false }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -210,14 +209,13 @@ fun PixelPlayerTheme(
 
     CompositionLocalProvider(
         LocalDensity provides interfaceDensity,
-        LocalUseSystemFont provides interfaceAppearance.useSystemFont,
         LocalPixelPlayerDarkTheme provides (darkTheme || isAmoled),
         LocalPixelPlayerAmoledTheme provides isAmoled
     ) {
         MaterialTheme(
             colorScheme = finalColorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = if (interfaceAppearance.useSystemFont) SystemTypography else Typography,
+            typography = Typography,
             shapes = Shapes,
             content = content
         )

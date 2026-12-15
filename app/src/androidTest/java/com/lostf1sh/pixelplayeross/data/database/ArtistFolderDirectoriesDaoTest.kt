@@ -63,9 +63,9 @@ class ArtistFolderDirectoriesDaoTest {
             song(5L, "/aaa-unrelated"),
             song(6L, "", artistId = ARTIST_ID, albumArtistId = ARTIST_ID),
             // Plausible cached paths on cloud tracks must be excluded in each UNION branch.
-            song(-1L, "/aaa-cloud-primary", artistId = ARTIST_ID, sourceType = SourceType.NAVIDROME),
-            song(-2L, "/aaa-cloud-album", albumArtistId = ARTIST_ID, sourceType = SourceType.JELLYFIN),
-            song(-3L, "/aaa-cloud-guest", sourceType = SourceType.NAVIDROME)
+            song(-1L, "/aaa-cloud-primary", artistId = ARTIST_ID, sourceType = REMOTE_SOURCE),
+            song(-2L, "/aaa-cloud-album", albumArtistId = ARTIST_ID, sourceType = REMOTE_SOURCE),
+            song(-3L, "/aaa-cloud-guest", sourceType = REMOTE_SOURCE)
         )
         musicDao.insertMusicData(
             songs = songs,
@@ -111,10 +111,10 @@ class ArtistFolderDirectoriesDaoTest {
         albumArtistId = albumArtistId,
         albumName = "Fixture Album",
         albumId = ALBUM_ID,
-        contentUriString = when (sourceType) {
-            SourceType.NAVIDROME -> "navidrome://track-$id"
-            SourceType.JELLYFIN -> "jellyfin://track-$id"
-            else -> "content://media/external/audio/media/$id"
+        contentUriString = if (sourceType == SourceType.LOCAL) {
+            "content://media/external/audio/media/$id"
+        } else {
+            "remote://track-$id"
         },
         albumArtUriString = null,
         duration = 180_000L,
@@ -125,6 +125,8 @@ class ArtistFolderDirectoriesDaoTest {
     )
 
     private companion object {
+        /** A source_type no current build writes, as left by rows from a server library. */
+        const val REMOTE_SOURCE = 5
         const val ARTIST_ID = 42L
         const val OTHER_ARTIST_ID = 99L
         const val ALBUM_ID = 201L

@@ -43,6 +43,7 @@ roomKtx = "2.8.4"
 roomRuntime = "2.8.4"
 accompanist = "0.37.3"
 taglib = "1.0.6"
+youtubedlAndroid = "0.18.1"
 jaudiotagger = "3.0.1"
 vorbisjava = "0.8"
 datastore = "1.2.1"
@@ -157,6 +158,8 @@ smooth-corner-rect-android-compose = { module = "com.github.racra:smooth-corner-
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 wavy-slider = { module = "ir.mahozad.multiplatform:wavy-slider", version.ref = "wavySlider" }
 taglib = { group = "io.github.kyant0", name = "taglib", version.ref = "taglib" }
+youtubedl-android = { group = "io.github.junkfood02.youtubedl-android", name = "library", version.ref = "youtubedlAndroid" }
+youtubedl-android-ffmpeg = { group = "io.github.junkfood02.youtubedl-android", name = "ffmpeg", version.ref = "youtubedlAndroid" }
 jaudiotagger = { group = "net.jthink", name = "jaudiotagger", version.ref = "jaudiotagger" }
 vorbisjava-core = { group = "org.gagravarr", name = "vorbis-java-core", version.ref = "vorbisjava" }
 reorderables = { group = "sh.calvin.reorderable", name = "reorderable", version.ref = "reorderables" }

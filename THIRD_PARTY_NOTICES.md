@@ -1,15 +1,8 @@
 # Third-Party Notices
 
-PixelPlayerOSS is licensed under the GNU General Public License v3.0 (GPL-3.0). The app also includes third-party libraries and font assets. This file records source and license evidence useful for app-store and F-Droid review.
+PixelPlayerOSS is licensed under the GNU General Public License v3.0 (GPL-3.0). The app also includes third-party libraries. It ships no fonts. This file records source and license evidence useful for app-store and F-Droid review.
 
-## Bundled Font Assets
-
-| Asset | Upstream | License |
-| --- | --- | --- |
-| `app/src/main/res/font/gflex_variable.ttf` | Google Sans Flex, `https://fonts.google.com/specimen/Google+Sans+Flex/license?preview.script=Latn` | SIL Open Font License 1.1 |
-| `app/src/main/res/font/genre_variable.ttf` | Roboto Flex, `https://github.com/googlefonts/roboto-flex` | SIL Open Font License 1.1 |
-
-The OFL text is included in `app/src/main/assets/licenses/texts/OFL-1.1.txt`, next to the full text of every other license the app shows under Licenses & attribution.
+The full text of every license the app shows under Licenses & attribution is in `app/src/main/assets/licenses/texts/`.
 
 ## Bundled Smart Mix Data Assets
 
@@ -25,6 +18,8 @@ Both files are read only on the device by the offline Smart Mix engine. The app 
 | Artifact | APK native library | Upstream/source | License evidence |
 | --- | --- | --- | --- |
 | `org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1` | `libffmpegJNI.so` | `https://github.com/jellyfin/jellyfin-androidx-media` | Maven POM declares GPL-3.0 |
+| `io.github.junkfood02.youtubedl-android:library:0.18.1` | `libpython.so`, `libpython.zip.so`, `libqjs.so` and the yt-dlp zipapp | `https://github.com/yausername/youtubedl-android` | Maven POM declares GPL-3.0 |
+| `io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1` | `libffmpeg.so`, `libffprobe.so`, `libffmpeg.zip.so` | `https://github.com/yausername/youtubedl-android` | Maven POM declares GPL-3.0 |
 | `io.github.kyant0:taglib:1.0.6` | `libtaglib.so` | `https://github.com/Kyant0/taglib` | Maven POM declares Apache-2.0 |
 | `androidx.graphics:graphics-shapes:1.1.0` | `libandroidx.graphics.path.so` | `https://android.googlesource.com/platform/frameworks/support` | Google Maven POM declares Apache-2.0 |
 

@@ -125,7 +125,6 @@ constructor(
         private val musicDao: MusicDao,
         private val userPreferencesRepository: UserPreferencesRepository,
         private val lyricsRepository: LyricsRepository,
-        private val cloudSyncCoordinator: CloudSyncCoordinator,
         private val artistImageRepository: ArtistImageRepository,
         private val localLibraryChangeTracker: LocalLibraryChangeTracker
 ) : CoroutineWorker(appContext, workerParams) {
@@ -502,16 +501,6 @@ constructor(
                     )
                     val allSongIds = musicDao.getAllSongIds().toSet()
                     AlbumArtCacheManager.cleanOrphanedCacheFiles(applicationContext, allSongIds)
-
-                    if (cloudSyncCoordinator.needsActiveCloudSync) {
-                        setProgress(
-                            workDataOf(
-                                PROGRESS_PHASE to SyncProgress.SyncPhase.SYNCING_CLOUD.ordinal
-                            )
-                        )
-                    }
-
-                    cloudSyncCoordinator.syncUnifiedCloudLibraries()
 
                     val finalTotalSongs = musicDao.getSongCount().first()
 
@@ -1092,6 +1081,12 @@ constructor(
         val concurrencyLimit = 4
         val semaphore = Semaphore(concurrencyLimit)
 
+        // Downloaded songs count as added when they were asked for, which for a list of links is a
+        // moment per line, the first line being the newest. MediaStore only knows when each finished.
+        val linkedDates = musicDao.getLinkedSongDates()
+            .mapNotNull { linked -> linked.songId?.let { it to linked.createdAt } }
+            .toMap()
+
         val songs = mutableListOf<ScannedSong>()
         for (batch in songsToProcess.chunked(200)) {
             val ids = batch.map { it.id }
@@ -1122,12 +1117,7 @@ constructor(
                                     ) {
                                         localSong.dateAdded
                                     } else {
-                                        scannedMediaStoreSong.entity.dateAdded
-                                    },
-                                    lyrics = if (scannedMediaStoreSong.readEmbeddedTags) {
-                                        scannedMediaStoreSong.entity.lyrics
-                                    } else {
-                                        localSong.lyrics
+                                        linkedDates[raw.id] ?: scannedMediaStoreSong.entity.dateAdded
                                     },
                                     title = if (localSong.titleUserEdited) localSong.title else scannedMediaStoreSong.entity.title,
                                     artistName = if (localSong.artistUserEdited) localSong.artistName else scannedMediaStoreSong.entity.artistName,
@@ -1137,14 +1127,23 @@ constructor(
                                     isFavorite = localSong.isFavorite,
                                     trackNumber = if (localSong.trackNumber != 0) localSong.trackNumber else scannedMediaStoreSong.entity.trackNumber,
                                     discNumber = localSong.discNumber ?: scannedMediaStoreSong.entity.discNumber,
-                                    albumArtUriString = scannedMediaStoreSong.entity.albumArtUriString,
+                                    albumArtUriString = scannedMediaStoreSong.entity.albumArtUriString?.let {
+                                        LocalArtworkUri.afterRescan(
+                                            songId = raw.id,
+                                            storedUri = localSong.albumArtUriString,
+                                            isFileChanged = localSong.mediaStoreDateModified != raw.dateModified,
+                                            dateModified = raw.dateModified
+                                        )
+                                    },
                                     titleUserEdited = localSong.titleUserEdited,
                                     artistUserEdited = localSong.artistUserEdited,
                                     albumUserEdited = localSong.albumUserEdited,
                                     genreUserEdited = localSong.genreUserEdited
                                 ).withMusicBrainzIdsFallback(localSong)
                             } else {
-                                scannedMediaStoreSong.entity
+                                scannedMediaStoreSong.entity.let { scanned ->
+                                    linkedDates[raw.id]?.let { scanned.copy(dateAdded = it) } ?: scanned
+                                }
                             }
 
                             val artistValues = if (localSong?.artistUserEdited == true) {
@@ -1212,7 +1211,6 @@ constructor(
         var discNumber = raw.discNumber
         var year = raw.year
         var genre: String? = genreMap[raw.id] ?: raw.genre
-        var embeddedLyrics: String? = null
         var readEmbeddedTags = false
         var mbRecordingId: String? = null
         var mbReleaseId: String? = null
@@ -1231,7 +1229,6 @@ constructor(
                 try {
                     AudioMetadataReader.read(file, readArtwork = false)?.let { meta ->
                         readEmbeddedTags = true
-                        embeddedLyrics = meta.lyrics
                         if (!meta.title.isNullOrBlank()) title = meta.title
                         if (meta.artists.isNotEmpty()) {
                             artist = meta.artists.first()
@@ -1277,7 +1274,6 @@ constructor(
                 albumArtUriString = albumArtUriString,
                 duration = raw.duration,
                 genre = genre,
-                lyrics = embeddedLyrics,
                 filePath = raw.filePath,
                 parentDirectoryPath = parentDir,
                 trackNumber = trackNumber,

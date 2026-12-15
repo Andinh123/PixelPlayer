@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.lostf1sh.pixelplayeross.utils.AudioMeta
@@ -85,6 +86,8 @@ private const val SONG_LIST_PROJECTION = """
 """
 
 private const val LIBRARY_SONG_ORDER = """
+    CASE WHEN :sortOrder = 'song_custom' THEN (SELECT position FROM song_order WHERE song_id = songs.id) END ASC,
+    CASE WHEN :sortOrder = 'song_custom' THEN date_added END DESC,
     CASE WHEN :sortOrder = 'song_default_order' THEN track_number END ASC,
     CASE WHEN :sortOrder = 'song_title_az' THEN title END COLLATE NOCASE ASC,
     CASE WHEN :sortOrder = 'song_title_za' THEN title END COLLATE NOCASE DESC,
@@ -362,20 +365,6 @@ interface MusicDao {
     """)
     suspend fun refreshAlbumSongCounts()
 
-    @Query("SELECT id FROM songs WHERE source_type = 5")
-    suspend fun getAllNavidromeSongIds(): List<Long>
-
-    @Query("SELECT id FROM songs WHERE source_type = 6")
-    suspend fun getAllJellyfinSongIds(): List<Long>
-
-    @Query("SELECT id, content_uri_string AS contentUriString FROM songs WHERE source_type = 6")
-    suspend fun getAllJellyfinSongUriMappings(): List<SongIdUriMapping>
-
-    @Query("SELECT content_uri_string FROM songs WHERE id = :songId AND source_type = 6 LIMIT 1")
-    suspend fun getJellyfinContentUriBySongId(songId: Long): String?
-
-    @Query("SELECT COUNT(*) FROM songs WHERE source_type = 6")
-    suspend fun getJellyfinSongCount(): Int
 
     @Transaction
     suspend fun deleteSongsAndRelatedData(songIds: List<Long>) {
@@ -390,20 +379,6 @@ interface MusicDao {
         deleteOrphanedArtists()
         refreshAlbumSongCounts()
         refreshArtistTrackCounts()
-    }
-
-    @Transaction
-    suspend fun clearAllNavidromeSongs() {
-        val navidromeSongIds = getAllNavidromeSongIds()
-        if (navidromeSongIds.isEmpty()) return
-        deleteSongsAndRelatedData(navidromeSongIds)
-    }
-
-    @Transaction
-    suspend fun clearAllJellyfinSongs() {
-        val jellyfinSongIds = getAllJellyfinSongIds()
-        if (jellyfinSongIds.isEmpty()) return
-        deleteSongsAndRelatedData(jellyfinSongIds)
     }
 
     /**
@@ -600,9 +575,6 @@ interface MusicDao {
     @Query("SELECT COUNT(*) FROM songs")
     fun getSongCount(): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM songs WHERE source_type != 0")
-    fun getCloudSongCount(): Flow<Int>
-
     @Query("SELECT COUNT(*) FROM songs")
     suspend fun getSongCountOnce(): Int
 
@@ -747,6 +719,55 @@ interface MusicDao {
         applyDirectoryFilter: Boolean = false,
         filterMode: Int
     ): Flow<List<FolderSongRow>>
+
+    /** Every song in the custom order. Songs without a place yet come first, the newest on top. */
+    @Query(
+        "SELECT songs.id FROM songs LEFT JOIN song_order ON song_order.song_id = songs.id " +
+            "ORDER BY song_order.position ASC, songs.date_added DESC, songs.title COLLATE NOCASE ASC, songs.id ASC"
+    )
+    suspend fun getCustomSongOrder(): List<Long>
+
+    @Query("SELECT * FROM song_order")
+    suspend fun getSongPositions(): List<SongOrderEntity>
+
+    @Upsert
+    suspend fun upsertSongPositions(positions: List<SongOrderEntity>)
+
+    @Query("DELETE FROM song_order")
+    suspend fun clearSongPositions()
+
+    /** Puts the custom order back to what [getSongPositions] once returned. */
+    @Transaction
+    suspend fun restoreSongPositions(positions: List<SongOrderEntity>) {
+        clearSongPositions()
+        upsertSongPositions(positions)
+    }
+
+    /** Moves a song within the custom order, next to the songs the user dropped it between. */
+    @Transaction
+    suspend fun moveSongInCustomOrder(songId: Long, afterId: Long?, beforeId: Long?) {
+        storeCustomSongOrder(movedInOrder(getCustomSongOrder(), songId, afterId, beforeId) ?: return)
+    }
+
+    /** Moves a song to the top or the bottom of the custom order. */
+    @Transaction
+    suspend fun moveSongToEdgeOfCustomOrder(songId: Long, toTop: Boolean) {
+        val order = getCustomSongOrder()
+        if (songId !in order) return
+        val others = order - songId
+        storeCustomSongOrder(if (toTop) listOf(songId) + others else others + songId)
+    }
+
+    private suspend fun storeCustomSongOrder(moved: List<Long>) {
+        val stored = getSongPositions().associate { it.songId to it.position }
+        upsertSongPositions(
+            moved.mapIndexed { position, id -> SongOrderEntity(id, position) }
+                .filter { stored[it.songId] != it.position }
+        )
+    }
+
+    @Query("SELECT media_uri, created_at FROM link_downloads WHERE media_uri IS NOT NULL")
+    suspend fun getLinkedSongDates(): List<LinkedSongDate>
 
     @Query("""
         SELECT id FROM songs

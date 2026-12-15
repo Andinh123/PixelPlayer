@@ -21,11 +21,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lostf1sh.pixelplayeross.R
 import com.lostf1sh.pixelplayeross.data.model.Song
-import com.lostf1sh.pixelplayeross.data.offline.CloudOfflineRepository
 import com.lostf1sh.pixelplayeross.presentation.components.subcomps.SelectionActionRow
 import com.lostf1sh.pixelplayeross.presentation.components.subcomps.SelectionCountPill
 import com.lostf1sh.pixelplayeross.presentation.selection.DetailSongSelection
-import com.lostf1sh.pixelplayeross.presentation.viewmodel.CloudDownloadsViewModel
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlayerViewModel
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlaylistViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -42,8 +40,7 @@ internal fun <K> DetailSongSelectionControls(
     playlistViewModel: PlaylistViewModel,
     bottomBarHeight: Dp,
     modifier: Modifier = Modifier,
-    currentPlaylistId: String? = null,
-    cloudDownloadsViewModel: CloudDownloadsViewModel = hiltViewModel()
+    currentPlaylistId: String? = null
 ) {
     var showOptions by remember(selection) { mutableStateOf(false) }
     var showBatchEdit by remember(selection) { mutableStateOf(false) }
@@ -87,7 +84,6 @@ internal fun <K> DetailSongSelectionControls(
             val keys = selection.keys
             val songs = remember(keys, rows) { selection.songsIn(rows) }
             val uniqueSongs = remember(songs) { songs.distinctBy(Song::id).toImmutableList() }
-            val context = LocalContext.current
             if (showOptions && songs.isNotEmpty()) {
                 val range = remember(keys, rows) { selection.rangeIn(rows.keys.toList()) }
                 MultiSelectionBottomSheet(
@@ -110,14 +106,6 @@ internal fun <K> DetailSongSelectionControls(
                         }
                     },
                     onShareAll = { playerViewModel.shareSelectedAsZip(uniqueSongs, selection.completionCallback()) },
-                    onDownloadAll = {
-                        val count = CloudOfflineRepository.downloadCandidates(uniqueSongs).size
-                        cloudDownloadsViewModel.downloadSelected(uniqueSongs)
-                        selection.clear()
-                        playerViewModel.sendToast(
-                            context.resources.getQuantityString(R.plurals.cloud_download_selected_started, count, count)
-                        )
-                    },
                     onDeleteAll = { activity, onComplete ->
                         playerViewModel.deleteSelectedFromDevice(activity, uniqueSongs, selection.completionCallback()) {
                             showOptions = false

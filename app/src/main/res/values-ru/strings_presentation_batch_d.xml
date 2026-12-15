@@ -8,8 +8,6 @@
     <string name="presentation_batch_d_cd_play_title">Воспроизвести %1$s</string>
     <string name="presentation_batch_d_cd_shuffle_play_artist">Перемешать треки исполнителя</string>
     <string name="presentation_batch_d_change_photo">Изменить фото</string>
-    <string name="presentation_batch_d_cloud_only">Только облако</string>
-    <string name="presentation_batch_d_cloud_sources_heading">Облако</string>
     <string name="presentation_batch_d_edit_artist_image_cd">Изменить изображение исполнителя</string>
     <string name="presentation_batch_d_edit_library_tabs_cd">Редактирование</string>
     <string name="presentation_batch_d_eq_band_bass">Басы</string>

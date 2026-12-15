@@ -159,8 +159,7 @@ sealed interface RecapSlide {
 
 /**
  * The story for [recap]: intro, minutes and summary always, every other slide only when it has
- * something to show. The repository's "unknown" buckets are grouping keys, never shown, and
- * neither are the cloud source placeholders ([GenreParser.isSourcePlaceholder]) among genres.
+ * something to show. The repository's "unknown" buckets are grouping keys, never shown.
  *
  * @param artistImages picture per artist name, see [RecapArtistItem.imageUri].
  * @param canPlayTopSongs whether any top song is still in the library to play.
@@ -196,11 +195,9 @@ internal fun buildRecapSlides(
                 playCount = it.playCount
             )
         }
-    // Jellyfin and Navidrome songs without a genre are stored under the source's name.
     val genres = summary.topGenres
         .filter {
             it.genre != PlaybackStatsRepository.UNKNOWN_GENRE &&
-                !GenreParser.isSourcePlaceholder(it.genre) &&
                 it.totalDurationMs > 0L
         }
         .take(RECAP_RANKING_SIZE)

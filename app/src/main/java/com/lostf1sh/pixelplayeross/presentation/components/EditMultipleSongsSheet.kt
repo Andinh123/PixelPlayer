@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lostf1sh.pixelplayeross.R
+import com.lostf1sh.pixelplayeross.data.artwork.CoverSearch
 import com.lostf1sh.pixelplayeross.data.media.CoverArtUpdate
 import com.lostf1sh.pixelplayeross.data.model.Song
 import com.lostf1sh.pixelplayeross.ui.theme.RoundedSans
@@ -134,6 +135,17 @@ private fun EditMultipleSongsContent(
     var coverArtPreview by remember { mutableStateOf<ImageBitmap?>(null) }
     var isCoverArtDeleted by remember { mutableStateOf(false) }
     var showCoverArtCropper by remember { mutableStateOf(false) }
+    var showCoverSearch by remember { mutableStateOf(false) }
+    // Songs of one album are looked up by that album, others by the first of them.
+    val commonAlbum = remember(songs) { CoverSearch.commonAlbum(songs) }
+    val coverQuery = remember(songs) {
+        val first = songs.first()
+        CoverSearch.queryFor(
+            artist = first.albumArtist?.takeIf { commonAlbum != null && it.isNotBlank() } ?: first.displayArtist,
+            name = commonAlbum ?: first.title
+        )
+    }
+    var pickedAlbumName by remember { mutableStateOf<String?>(null) }
     var pendingCoverArtUri by remember { mutableStateOf<Uri?>(null) }
 
     val pickCoverArtLauncher = rememberLauncherForActivityResult(
@@ -160,6 +172,25 @@ private fun EditMultipleSongsContent(
         cornerRadiusBL = 10.dp, smoothnessAsPercentTL = 60,
         cornerRadiusBR = 10.dp, smoothnessAsPercentTR = 60
     )
+
+    if (showCoverSearch) {
+        CoverSearchSheet(
+            initialQuery = coverQuery,
+            fillsInAlbum = commonAlbum != null,
+            onPicked = { result, pickedAlbum ->
+                coverArtPreview = result.preview
+                coverArtUpdate = result.update
+                isCoverArtDeleted = false
+                showCoverSearch = false
+                // Songs of different albums can share a picture without becoming one album.
+                if (commonAlbum != null && pickedAlbum.isNotEmpty()) {
+                    album = pickedAlbum
+                    pickedAlbumName = pickedAlbum
+                }
+            },
+            onDismiss = { showCoverSearch = false }
+        )
+    }
 
     if (showCoverArtCropper && pendingCoverArtUri != null) {
         CoverArtCropperDialog(
@@ -247,6 +278,7 @@ private fun EditMultipleSongsContent(
                         songsCount = songs.size,
                         preview = coverArtPreview,
                         isDeleted = isCoverArtDeleted,
+                        onFindOnline = { showCoverSearch = true },
                         onPickNewArt = {
                             pickCoverArtLauncher.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -261,6 +293,8 @@ private fun EditMultipleSongsContent(
                             coverArtPreview = null
                             coverArtUpdate = null
                             isCoverArtDeleted = false
+                            if (pickedAlbumName != null && album == pickedAlbumName) album = null
+                            pickedAlbumName = null
                         }
                     )
                 }
@@ -463,6 +497,7 @@ private fun BatchCoverArtEditorCard(
     preview: ImageBitmap?,
     isDeleted: Boolean,
     onPickNewArt: () -> Unit,
+    onFindOnline: () -> Unit,
     onDelete: () -> Unit,
     onReset: () -> Unit,
 ) {
@@ -568,6 +603,11 @@ private fun BatchCoverArtEditorCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
             ) {
+                FilledTonalButton(onClick = onFindOnline) {
+                    Icon(Icons.Rounded.Search, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.cover_search_open), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 FilledTonalButton(onClick = onPickNewArt) {
                     Icon(Icons.Rounded.Image, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))

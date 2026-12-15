@@ -2,6 +2,7 @@
 
 package com.lostf1sh.pixelplayeross.presentation.recap
 
+import androidx.compose.ui.text.font.FontWeight
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -499,7 +500,7 @@ private fun RecapNotEnoughData(year: Int, onClose: () -> Unit) {
         Text(
             text = stringResource(R.string.recap_not_enough_title),
             style = MaterialTheme.typography.headlineSmall,
-            fontFamily = rememberRecapFlexFont(weight = 760, width = 112f),
+            fontWeight = FontWeight(760),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )

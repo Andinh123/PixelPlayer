@@ -73,6 +73,8 @@ class PlaylistViewModel @Inject constructor(
     private val musicRepository: MusicRepository,
     private val dailyMixManager: DailyMixManager,
     private val m3uManager: M3uManager,
+    private val songListImporter: com.lostf1sh.pixelplayeross.data.playlist.SongListImporter,
+    private val linkListReader: com.lostf1sh.pixelplayeross.data.download.LinkListReader,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -437,15 +439,32 @@ class PlaylistViewModel @Inject constructor(
         }
     }
 
-    fun importM3u(uri: Uri) {
+    /**
+     * Imports a song list (CSV) or an M3U file, whichever [uri] turns out to be. A text file of web
+     * links is neither: those have to be downloaded first, which [onLinks] asks the user about.
+     */
+    fun importPlaylistFile(uri: Uri, onLinks: () -> Unit) {
         viewModelScope.launch {
             try {
+                val imported = songListImporter.import(uri)
+                if (imported != null) {
+                    Toast.makeText(
+                        context,
+                        context.getString(
+                            R.string.song_list_imported, imported.playlistName, imported.found, imported.missing
+                        ),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@launch
+                }
                 val (name, songIds) = m3uManager.parseM3u(uri)
                 if (songIds.isNotEmpty()) {
                     playlistPreferencesRepository.createPlaylist(name, songIds)
+                } else if (linkListReader.read(uri).run { links.isNotEmpty() || playlistCount > 0 }) {
+                    onLinks()
                 }
             } catch (e: Exception) {
-                Timber.tag("PlaylistViewModel").e(e, "Error importing M3U")
+                Timber.tag("PlaylistViewModel").e(e, "Error importing a playlist file")
             }
         }
     }

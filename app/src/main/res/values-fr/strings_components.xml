@@ -48,7 +48,6 @@
     <string name="cd_play_selected_albums">Lire les albums sélectionnés</string>
     <string name="cd_play_selected_albums_next">Lire ensuite les albums sélectionnés</string>
     <string name="cd_play_song_action">Lire la chanson</string>
-    <string name="cd_provider_icon">Fournisseur</string>
     <string name="cd_remove_from_favorites">Retirer des favoris</string>
     <string name="cd_repeat">Répéter</string>
     <string name="cd_replaygain_album">ReplayGain album</string>
@@ -138,7 +137,6 @@
     <string name="song_info_label_duration">Durée</string>
     <string name="song_info_label_song_metadata">Infos chanson</string>
     <string name="song_info_ringtone_failed">Impossible de définir la sonnerie : %1$s</string>
-    <string name="song_info_ringtone_local_only">Seules les chansons locales peuvent être utilisées comme sonneries.</string>
     <string name="song_info_ringtone_missing_file">Impossible de préparer ce fichier audio pour la sonnerie.</string>
     <string name="song_info_ringtone_permission_missing">La modification des paramètres système n\'a pas été activée.</string>
     <string name="song_info_set_as_short">Définir comme</string>

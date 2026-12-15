@@ -22,7 +22,6 @@ class ThemePreferencesRepository @Inject constructor(
         val APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
         val GLOBAL_NOW_PLAYING_THEME_ENABLED = booleanPreferencesKey("global_now_playing_theme_enabled_v1")
         val THEME_PRESET = stringPreferencesKey("theme_preset")
-        val USE_SYSTEM_FONT = booleanPreferencesKey("use_system_font")
         val INTERFACE_SCALE = intPreferencesKey("interface_scale_percent")
     }
 
@@ -44,7 +43,6 @@ class ThemePreferencesRepository @Inject constructor(
 
     val interfaceAppearanceFlow: Flow<InterfaceAppearance> = dataStore.data.map { preferences ->
         InterfaceAppearance(
-            useSystemFont = preferences[Keys.USE_SYSTEM_FONT] ?: false,
             scalePercent = InterfaceAppearance.sanitizeScale(preferences[Keys.INTERFACE_SCALE])
         )
     }
@@ -77,10 +75,6 @@ class ThemePreferencesRepository @Inject constructor(
             preferences[Keys.THEME_PRESET] = ThemePreset.sanitize(preset)
         }
 
-    suspend fun setUseSystemFont(enabled: Boolean) = dataStore.edit { preferences ->
-        preferences[Keys.USE_SYSTEM_FONT] = enabled
-    }
-
     suspend fun setInterfaceScale(scalePercent: Int) = dataStore.edit { preferences ->
         preferences[Keys.INTERFACE_SCALE] = InterfaceAppearance.sanitizeScale(scalePercent)
     }
@@ -112,7 +106,6 @@ class ThemePreferencesRepository @Inject constructor(
 }
 
 data class InterfaceAppearance(
-    val useSystemFont: Boolean = false,
     val scalePercent: Int = DEFAULT_SCALE
 ) {
     companion object {

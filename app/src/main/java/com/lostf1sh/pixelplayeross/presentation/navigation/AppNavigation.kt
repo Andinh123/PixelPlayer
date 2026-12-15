@@ -36,8 +36,7 @@ import com.lostf1sh.pixelplayeross.data.preferences.UserPreferencesRepository
 import com.lostf1sh.pixelplayeross.presentation.screens.AlbumDetailScreen
 import com.lostf1sh.pixelplayeross.presentation.screens.AudioBookmarkFolderScreen
 import com.lostf1sh.pixelplayeross.presentation.screens.AudioBookmarksScreen
-import com.lostf1sh.pixelplayeross.presentation.screens.CloudDownloadsScreen
-import com.lostf1sh.pixelplayeross.presentation.screens.UpdatesScreen
+import com.lostf1sh.pixelplayeross.presentation.screens.LinkDownloadsScreen
 import com.lostf1sh.pixelplayeross.presentation.model.SettingsCategory
 import com.lostf1sh.pixelplayeross.presentation.screens.AccountsScreen
 import com.lostf1sh.pixelplayeross.presentation.screens.ArtistDetailScreen
@@ -84,8 +83,7 @@ fun AppNavigation(
     navController: NavHostController,
     paddingValues: PaddingValues,
     userPreferencesRepository: UserPreferencesRepository,
-    onSearchBarActiveChange: (Boolean) -> Unit,
-    onOpenSidebar: () -> Unit
+    onSearchBarActiveChange: (Boolean) -> Unit
 ) {
     var startDestination by remember { mutableStateOf<String?>(null) }
 
@@ -135,8 +133,7 @@ fun AppNavigation(
                     HomeScreen(
                         navController = navController, 
                         paddingValuesParent = paddingValues, 
-                        playerViewModel = playerViewModel,
-                        onOpenSidebar = onOpenSidebar
+                        playerViewModel = playerViewModel
                     )
                 }
             }
@@ -242,13 +239,7 @@ fun AppNavigation(
             ) {
                 ScreenWrapper(navController = navController, playerViewModel = playerViewModel) {
                     AccountsScreen(
-                        onBackClick = { navController.popBackStack() },
-                        onOpenNavidromeDashboard = {
-                            navController.navigateSafely(Screen.NavidromeDashboard.route)
-                        },
-                        onOpenJellyfinDashboard = {
-                            navController.navigateSafely(Screen.JellyfinDashboard.route)
-                        }
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
             }
@@ -659,60 +650,16 @@ fun AppNavigation(
                 }
             }
             composable(
-                Screen.NavidromeDashboard.route,
+                Screen.LinkDownloads.route,
                 enterTransition = { enterTransition() },
                 exitTransition = { exitTransition() },
                 popEnterTransition = { popEnterTransition() },
                 popExitTransition = { popExitTransition() },
             ) {
                 ScreenWrapper(navController = navController, playerViewModel = playerViewModel) {
-                    com.lostf1sh.pixelplayeross.presentation.navidrome.dashboard.NavidromeDashboardScreen(
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-            }
-            composable(
-                Screen.JellyfinDashboard.route,
-                enterTransition = { enterTransition() },
-                exitTransition = { exitTransition() },
-                popEnterTransition = { popEnterTransition() },
-                popExitTransition = { popExitTransition() },
-            ) {
-                ScreenWrapper(navController = navController, playerViewModel = playerViewModel) {
-                    com.lostf1sh.pixelplayeross.presentation.jellyfin.dashboard.JellyfinDashboardScreen(
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-            }
-            composable(
-                Screen.CloudDownloads.route,
-                enterTransition = { enterTransition() },
-                exitTransition = { exitTransition() },
-                popEnterTransition = { popEnterTransition() },
-                popExitTransition = { popExitTransition() },
-            ) {
-                ScreenWrapper(navController = navController, playerViewModel = playerViewModel) {
-                    CloudDownloadsScreen(onBack = { navController.popBackStack() })
-                }
-            }
-            composable(
-                Screen.Updates.route,
-                enterTransition = { enterTransition() },
-                exitTransition = { exitTransition() },
-                popEnterTransition = { popEnterTransition() },
-                popExitTransition = { popExitTransition() },
-            ) {
-                ScreenWrapper(navController = navController, playerViewModel = playerViewModel) {
-                    UpdatesScreen(
+                    LinkDownloadsScreen(
                         onBack = { navController.popBackStack() },
-                        onOpenBackup = {
-                            navController.navigateSafely(
-                                Screen.SettingsCategory.createRoute(
-                                    SettingsCategory.BACKUP_RESTORE.id,
-                                    highlightKey = "item_backup_export"
-                                )
-                            )
-                        }
+                        onPlay = { uri -> playerViewModel.playExternalUri(uri) }
                     )
                 }
             }
@@ -725,8 +672,7 @@ fun AppNavigation(
             ) {
                 AudioBookmarksScreen(
                     navController = navController,
-                    playerViewModel = playerViewModel,
-                    onOpenSidebar = onOpenSidebar
+                    playerViewModel = playerViewModel
                 )
             }
             composable(

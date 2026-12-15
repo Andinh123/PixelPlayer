@@ -8,8 +8,6 @@
     <string name="presentation_batch_d_cd_play_title">Putar %1$s</string>
     <string name="presentation_batch_d_cd_shuffle_play_artist">Putar acak artis</string>
     <string name="presentation_batch_d_change_photo">Ubah foto</string>
-    <string name="presentation_batch_d_cloud_only">Hanya Cloud</string>
-    <string name="presentation_batch_d_cloud_sources_heading">Cloud</string>
     <string name="presentation_batch_d_edit_artist_image_cd">Edit gambar artis</string>
     <string name="presentation_batch_d_edit_library_tabs_cd">Edit</string>
     <string name="presentation_batch_d_eq_band_bass">Bass</string>

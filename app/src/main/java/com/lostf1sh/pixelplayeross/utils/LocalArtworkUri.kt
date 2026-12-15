@@ -14,6 +14,17 @@ object LocalArtworkUri {
     fun buildSongUri(songId: Long): String = "$SCHEME://$HOST_SONG/$songId"
     fun buildSongUriWithTimestamp(songId: Long): String = buildSongUri(songId) + "?t=${System.currentTimeMillis()}"
 
+    /**
+     * The address for the cover of a song that a scan came across again. Pictures are kept in memory
+     * by address, so a file that was changed needs a new one for its new cover to be seen, and one
+     * that wasn't keeps the address it has.
+     */
+    fun afterRescan(songId: Long, storedUri: String?, isFileChanged: Boolean, dateModified: Long): String = when {
+        isFileChanged -> buildSongUri(songId) + "?t=$dateModified"
+        storedUri != null && parseSongId(storedUri) == songId -> storedUri
+        else -> buildSongUri(songId)
+    }
+
     fun isLocalArtworkUri(uriString: String?): Boolean {
         return uriString?.let { it.startsWith("$SCHEME://") || it.startsWith("$LEGACY_SCHEME://") } == true
     }
@@ -88,21 +99,11 @@ object LocalArtworkUri {
             .firstOrNull()
     }
 
-    fun isLikelyLocalMedia(contentUriString: String): Boolean {
-        val normalized = contentUriString.lowercase()
-        return !normalized.startsWith("navidrome://") &&
-            !normalized.startsWith("jellyfin://")
-    }
-
     fun resolveSongArtworkUri(
         storedUri: String?,
-        songId: Long,
-        contentUriString: String
+        songId: Long
     ): String? {
         val normalizedStoredUri = storedUri?.takeIf { it.isNotBlank() } ?: return null
-        if (!isLikelyLocalMedia(contentUriString)) {
-            return normalizedStoredUri
-        }
 
         return when {
             isLocalArtworkUri(normalizedStoredUri) -> {

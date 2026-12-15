@@ -7,7 +7,6 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lostf1sh.pixelplayeross.data.model.ArtistRef
 import com.lostf1sh.pixelplayeross.data.model.Song
-import com.lostf1sh.pixelplayeross.data.navidrome.NavidromeSongUri
 import com.lostf1sh.pixelplayeross.utils.GenreParser
 import com.lostf1sh.pixelplayeross.utils.LocalArtworkUri
 import com.lostf1sh.pixelplayeross.utils.normalizeMetadataText
@@ -16,18 +15,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
-/** Integer constants for the `source_type` column — faster than LIKE checks on URI scheme. */
+/** Values of the `source_type` column. Every song in the library is a file on this device. */
 object SourceType {
     const val LOCAL = 0
-    const val NAVIDROME = 5
-    const val JELLYFIN = 6
-
-    /** Derive source type from a content URI string (fallback for migration / conversion). */
-    fun fromContentUri(uri: String): Int = when {
-        uri.startsWith("navidrome://") -> NAVIDROME
-        uri.startsWith("jellyfin://") -> JELLYFIN
-        else -> LOCAL
-    }
 }
 
 @Entity(
@@ -114,8 +104,7 @@ private fun SongEntity.toSongInternal(artists: List<ArtistRef>): Song {
         contentUriString = this.contentUriString,
         albumArtUriString = LocalArtworkUri.resolveSongArtworkUri(
             storedUri = this.albumArtUriString,
-            songId = this.id,
-            contentUriString = this.contentUriString
+            songId = this.id
         ),
         duration = this.duration,
         // normalizeMetadataText drops NULs, which would glue an ID3v2.4 "Rock\u0000Pop" into one genre.
@@ -133,10 +122,6 @@ private fun SongEntity.toSongInternal(artists: List<ArtistRef>): Song {
             this.dateAdded
         },
         year = this.year,
-        navidromeId = NavidromeSongUri.parseId(this.contentUriString),
-        jellyfinId = if (this.contentUriString.startsWith("jellyfin://")) {
-            this.contentUriString.removePrefix("jellyfin://")
-        } else null,
         mimeType = this.mimeType,
         bitrate = this.bitrate,
         sampleRate = this.sampleRate
@@ -228,7 +213,7 @@ fun Song.toEntity(filePathFromMediaStore: String, parentDirFromMediaStore: Strin
         mimeType = this.mimeType,
         bitrate = this.bitrate,
         sampleRate = this.sampleRate,
-        sourceType = SourceType.fromContentUri(this.contentUriString)
+        sourceType = SourceType.LOCAL
     )
 }
 
@@ -265,6 +250,6 @@ fun Song.toEntityWithoutPaths(): SongEntity {
         mimeType = this.mimeType,
         bitrate = this.bitrate,
         sampleRate = this.sampleRate,
-        sourceType = SourceType.fromContentUri(this.contentUriString)
+        sourceType = SourceType.LOCAL
     )
 }

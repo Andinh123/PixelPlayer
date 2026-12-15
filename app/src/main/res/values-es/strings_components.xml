@@ -48,7 +48,6 @@
     <string name="cd_play_selected_albums">Reproducir los álbumes seleccionados</string>
     <string name="cd_play_selected_albums_next">Reproducir a continuación los álbumes seleccionados</string>
     <string name="cd_play_song_action">Reproducir canción</string>
-    <string name="cd_provider_icon">Proveedor</string>
     <string name="cd_remove_from_favorites">Quitar de favoritos</string>
     <string name="cd_repeat">Repetir</string>
     <string name="cd_replaygain_album">ReplayGain álbum</string>
@@ -138,7 +137,6 @@
     <string name="song_info_label_duration">Duración</string>
     <string name="song_info_label_song_metadata">Info. de canción</string>
     <string name="song_info_ringtone_failed">No se pudo establecer el tono de llamada: %1$s</string>
-    <string name="song_info_ringtone_local_only">Solo se pueden usar canciones locales como tono de llamada.</string>
     <string name="song_info_ringtone_missing_file">No se pudo preparar este archivo de audio para tono de llamada.</string>
     <string name="song_info_ringtone_permission_missing">No se habilitó Modificar ajustes del sistema.</string>
     <string name="song_info_set_as_short">Establecer como</string>

@@ -23,9 +23,6 @@
 <string name="accounts_listenbrainz_needs_reauth">令牌已失效，请重新连接以恢复播放记录提交，排队记录将会保留。</string>
 <string name="accounts_listenbrainz_reconnect">重新连接</string>
 <string name="accounts_listenbrainz_scrobble_local">提交本地文件播放记录</string>
-<string name="accounts_listenbrainz_scrobble_navidrome">提交Subsonic流媒体播放记录</string>
-<string name="accounts_listenbrainz_scrobble_jellyfin">提交Jellyfin流媒体播放记录</string>
-<string name="accounts_listenbrainz_toggle_hint">如果你的服务端已经向ListenBrainz上报记录，请在此关闭，避免重复上报。</string>
 <string name="accounts_listenbrainz_stat_listens">总播放记录</string>
 <string name="accounts_listenbrainz_stat_queued">排队中</string>
 <string name="accounts_listenbrainz_now_playing_label">正在上报播放状态</string>
@@ -50,9 +47,6 @@
 <string name="found_n_matches_format">找到 %d 条匹配结果</string>
 <string name="searched_for_x_format">搜索关键词：\"%s\"</string>
 <string name="searching_lyrics">正在搜索歌词…</string>
-<string name="lyrics_already_available">歌词已存在，跳过在线获取。</string>
-<string name="lyrics_embedded_already_available">已读取内嵌歌词，跳过在线获取。</string>
-<string name="local_lrc_already_available">已发现本地lrc歌词，跳过在线获取。</string>
 <string name="fetch_lyrics_show_options_title">显示歌词选项</string>
 <string name="fetch_lyrics_show_options_subtitle">每次手动选择歌词，而不是直接应用第一条结果</string>
 <string name="save_lyrics_dialog_title">保存歌词</string>
@@ -75,7 +69,6 @@
 <string name="sync_scanned_count">已扫描 %1$d / %2$d 首歌曲</string>
 <string name="library_background_sync_lyrics">正在扫描歌词…</string>
 <string name="library_background_sync_cache">正在清理专辑封面缓存…</string>
-<string name="library_background_sync_cloud">正在同步云端来源…</string>
 <string name="unknown_song_title">未知曲目</string>
 <string name="unknown_artist">未知歌手</string>
 <string name="unknown_album">未知专辑</string>
@@ -251,29 +244,6 @@
 <string name="setcat_find_duplicates_title">查找重复曲目</string>
 <string name="setcat_find_duplicates_subtitle">扫描曲库中多次出现的歌曲</string>
 
-    <string name="cloud_download_action">下载</string>
-    <string name="cloud_download_queued">排队中</string>
-    <string name="cloud_downloading">正在下载…</string>
-    <string name="cloud_download_progress">%1$d%%</string>
-    <string name="cloud_remove_download">移除下载</string>
-    <string name="cloud_download_retry">重试</string>
-    <string name="cloud_album_download">下载专辑</string>
-    <string name="cloud_album_remove_downloads">移除下载</string>
-    <string name="cloud_downloads_title">下载</string>
-    <string name="cloud_downloads_settings_subtitle">管理离线云端曲目和存储空间</string>
-    <string name="cloud_downloads_storage_used">离线存储已用空间</string>
-    <string name="cloud_downloads_storage_summary">已完成 %1$d 首 · 共 %2$d 首</string>
-    <string name="cloud_downloads_active_section">排队与下载中</string>
-    <string name="cloud_downloads_failed_section">失败</string>
-    <string name="cloud_downloads_completed_section">已完成</string>
-    <string name="cloud_downloads_section_count">%1$s · %2$d</string>
-    <string name="cloud_downloads_unknown_track">未知曲目</string>
-    <string name="cloud_downloads_downloaded_size">已下载 · %1$s</string>
-    <string name="cloud_downloads_failed_fallback">下载失败</string>
-    <string name="cloud_downloads_empty_title">暂无离线下载</string>
-    <string name="cloud_downloads_empty_subtitle">你下载的云端曲目会显示在这里。</string>
-    <string name="cloud_download_selected">下载所选云端曲目</string>
-    <string name="cloud_download_selected_count">下载 %1$d 首云端曲目</string>
     <string name="musicbrainz_lookup">在 MusicBrainz 上查找</string>
     <string name="musicbrainz_searching">正在搜索匹配的录音…</string>
     <string name="musicbrainz_lookup_failed">MusicBrainz 查询失败</string>
@@ -283,5 +253,4 @@
     <string name="musicbrainz_no_results">未找到合适的录音。</string>
     <string name="musicbrainz_match_score">匹配度：%1$d%%</string>
     <string name="musicbrainz_applied">已保存 MusicBrainz 标识符，并补全了缺失的年份和占位名称。</string>
-    <string name="cloud_playlist_download">下载歌单</string>
 </resources>

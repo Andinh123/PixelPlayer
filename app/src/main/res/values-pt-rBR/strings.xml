@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">PixelPlayerOSS</string>
+    <string name="app_name" translatable="false">PixelPlayer</string>
     <string name="app_name_change_title">Alterar nome do aplicativo</string>
     <string name="app_name_change_message">Este aplicativo agora é o PixelPlayerOSS. Continue ouvindo!</string>
     <string name="do_not_show_again">Não mostrar novamente</string>
@@ -24,9 +24,6 @@
     <string name="accounts_listenbrainz_needs_reauth">Seu token não é mais válido. Conecte-se novamente para retomar o envio dos registros de audição. As audições que estão na fila serão mantidas.</string>
     <string name="accounts_listenbrainz_reconnect">Conectar novamente</string>
     <string name="accounts_listenbrainz_scrobble_local">Registrar audições de arquivos locais</string>
-    <string name="accounts_listenbrainz_scrobble_navidrome">Registrar audições do streaming Subsonic</string>
-    <string name="accounts_listenbrainz_scrobble_jellyfin">Registrar audições do streaming do Jellyfin</string>
-    <string name="accounts_listenbrainz_toggle_hint">Se o seu servidor já envia registros de audição ao ListenBrainz, desative essa origem aqui para evitar registros duplicados.</string>
     <string name="accounts_listenbrainz_stat_listens">Total de audições</string>
     <string name="accounts_listenbrainz_stat_queued">Na fila</string>
     <string name="accounts_listenbrainz_now_playing_label">Registrando audição agora</string>
@@ -54,9 +51,6 @@
     <string name="found_n_matches_format">Resultados encontrados: %d</string>
     <string name="searched_for_x_format">Pesquisa por \"%s\"</string>
     <string name="searching_lyrics">Pesquisando letras…</string>
-    <string name="lyrics_already_available">As letras já estão disponíveis. A busca online foi ignorada.</string>
-    <string name="lyrics_embedded_already_available">Já foram encontradas letras incorporadas ao arquivo. A busca online foi ignorada.</string>
-    <string name="local_lrc_already_available">Já foram encontradas letras locais (.lrc). A busca online foi ignorada.</string>
     <string name="fetch_lyrics_show_options_title">Mostrar opções de letras</string>
     <string name="fetch_lyrics_show_options_subtitle">Sempre abrir a seleção de letras em vez de aplicar automaticamente o primeiro resultado</string>
     <string name="save_lyrics_dialog_title">Salvar letra</string>
@@ -79,7 +73,6 @@
     <string name="sync_scanned_count">Verificadas %1$d de %2$d músicas</string>
     <string name="library_background_sync_lyrics">Procurando letras…</string>
     <string name="library_background_sync_cache">Limpando o cache das capas dos álbuns…</string>
-    <string name="library_background_sync_cloud">Sincronizando fontes na nuvem…</string>
     <string name="unknown_song_title">Faixa desconhecida</string>
     <string name="unknown_artist">Artista desconhecido</string>
     <string name="unknown_album">Álbum desconhecido</string>
@@ -256,30 +249,6 @@
     <string name="setcat_find_duplicates_title">Encontrar faixas duplicadas</string>
     <string name="setcat_find_duplicates_subtitle">Verificar se há faixas repetidas na sua biblioteca.</string>
 
-    <string name="cloud_download_action">Baixar</string>
-    <string name="cloud_download_queued">Na fila</string>
-    <string name="cloud_downloading">Baixando…</string>
-    <string name="cloud_download_progress">%1$d%%</string>
-    <string name="cloud_remove_download">Remover download</string>
-    <string name="cloud_download_retry">Tentar novamente</string>
-    <string name="cloud_album_download">Baixar álbum</string>
-    <string name="cloud_playlist_download">Baixar playlist</string>
-    <string name="cloud_album_remove_downloads">Remover downloads</string>
-    <string name="cloud_downloads_title">Downloads</string>
-    <string name="cloud_downloads_settings_subtitle">Gerenciar músicas da nuvem disponíveis offline e o armazenamento</string>
-    <string name="cloud_downloads_storage_used">Espaço usado por downloads offline</string>
-    <string name="cloud_downloads_storage_summary">%1$d concluídos · %2$d no total</string>
-    <string name="cloud_downloads_active_section">Na fila ou em download</string>
-    <string name="cloud_downloads_failed_section">Com falha</string>
-    <string name="cloud_downloads_completed_section">Concluídos</string>
-    <string name="cloud_downloads_section_count">%1$s · %2$d</string>
-    <string name="cloud_downloads_unknown_track">Faixa desconhecida</string>
-    <string name="cloud_downloads_downloaded_size">Tamanho baixado · %1$s</string>
-    <string name="cloud_downloads_failed_fallback">Falha no download</string>
-    <string name="cloud_downloads_empty_title">Nenhum download offline</string>
-    <string name="cloud_downloads_empty_subtitle">As músicas da nuvem que você baixar aparecerão aqui.</string>
-    <string name="cloud_download_selected">Baixar músicas selecionadas da nuvem</string>
-    <string name="cloud_download_selected_count">Baixar %1$d músicas da nuvem</string>
     <string name="musicbrainz_lookup">Pesquisar no MusicBrainz</string>
     <string name="musicbrainz_searching">Procurando gravações correspondentes…</string>
     <string name="musicbrainz_lookup_failed">Falha ao consultar o MusicBrainz</string>
@@ -329,10 +298,6 @@
     <string name="setcat_group_local_albums_by_title">Agrupar álbuns locais por título</string>
     <string name="setcat_group_local_albums_by_title_subtitle">Combina faixas locais com o mesmo título de álbum, mesmo quando os artistas do álbum são diferentes. Isso também pode combinar álbuns diferentes com o mesmo título.</string>
     <string name="presentation_batch_d_cd_open_album_title">Abrir álbum %1$s</string>
-    <string name="dash_jellyfin_sync_favorites_title">Sincronizar favoritos</string>
-    <string name="dash_jellyfin_sync_favorites_subtitle">Sincronização bidirecional de músicas curtidas com os favoritos do Jellyfin</string>
-    <string name="dash_jellyfin_sync_favorites_synced">Favoritos sincronizados com o Jellyfin</string>
-    <string name="dash_jellyfin_sync_favorites_failed">Não foi possível sincronizar os favoritos com o Jellyfin</string>
     <string name="home_recently_added_title">Adicionados recentemente</string>
     <string name="home_recently_added_play_cd">Reproduzir músicas adicionadas recentemente</string>
     <string name="setcat_audio_output_mode_bit_perfect_usb">USB bit-perfect (experimental)</string>

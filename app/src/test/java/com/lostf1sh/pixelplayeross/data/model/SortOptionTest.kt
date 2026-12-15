@@ -68,6 +68,16 @@ class SortOptionTest {
     }
 
     @Test
+    fun `the custom order has no direction and nothing to sort by after it`() {
+        assertEquals(SortOption.SongCustomOrder, SortOption.SongCustomOrder.flipDirection())
+        assertEquals(null, SortOption.SongCustomOrder.resolveSecondarySongSort(SortOption.SongArtist))
+        assertEquals(
+            SortOption.SongCustomOrder,
+            SortOption.fromStorageKey("song_custom", SortOption.SONGS, SortOption.SongTitleAZ)
+        )
+    }
+
+    @Test
     fun `every sort option exposes a method label resource`() {
         allOptions.forEach { option ->
             assertNotEquals(0, option.methodLabelRes, "${option.storageKey} has no method label resource")

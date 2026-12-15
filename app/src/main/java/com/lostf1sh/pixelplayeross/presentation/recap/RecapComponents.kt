@@ -2,7 +2,6 @@
 
 package com.lostf1sh.pixelplayeross.presentation.recap
 
-import com.lostf1sh.pixelplayeross.ui.theme.rememberDisplayFont
 
 import android.content.ContentResolver
 import android.database.ContentObserver
@@ -64,12 +63,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -143,23 +138,6 @@ internal fun rememberRecapPalettes(): ImmutableList<RecapPalette> {
 
 /** Palettes cycle by page, so neighbouring slides always differ whichever slides are present. */
 internal fun ImmutableList<RecapPalette>.forPage(page: Int): RecapPalette = this[page.mod(size)]
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-internal fun rememberRecapFlexFont(weight: Int, width: Float = 100f, rond: Float = 100f): FontFamily =
-    rememberDisplayFont(weight, width, rond) {
-        FontFamily(
-            Font(
-                resId = R.font.gflex_variable,
-                weight = FontWeight(weight),
-                variationSettings = FontVariation.Settings(
-                    FontVariation.weight(weight),
-                    FontVariation.width(width.coerceIn(25f, 151f)),
-                    FontVariation.Setting("ROND", rond)
-                )
-            )
-        )
-    }
 
 /**
  * How far an element staggered [order] places into a slide has appeared, from 0 to 1, when the
@@ -274,7 +252,7 @@ internal fun RecapKicker(
         text = text,
         modifier = modifier,
         style = MaterialTheme.typography.titleMedium,
-        fontFamily = rememberRecapFlexFont(weight = 640, width = 112f),
+        fontWeight = FontWeight(640),
         color = color.copy(alpha = 0.82f),
         textAlign = textAlign
     )
@@ -296,7 +274,7 @@ internal fun RecapHeadline(
         text = text,
         modifier = modifier,
         style = TextStyle(
-            fontFamily = rememberRecapFlexFont(weight = weight, width = 116f),
+            fontWeight = FontWeight(weight),
             fontSize = maxFontSize,
             lineHeight = maxFontSize * 1.08f,
             letterSpacing = (-0.4).sp,
@@ -321,7 +299,7 @@ internal fun RecapBody(
         text = text,
         modifier = modifier,
         style = MaterialTheme.typography.titleMedium,
-        fontFamily = rememberRecapFlexFont(weight = 480, width = 104f),
+        fontWeight = FontWeight(480),
         color = color.copy(alpha = 0.9f),
         textAlign = textAlign,
         maxLines = maxLines,
@@ -347,7 +325,7 @@ internal fun RecapCountUpText(
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormat.getIntegerInstance(locale) }
     val style = TextStyle(
-        fontFamily = rememberRecapFlexFont(weight = 940, width = 122f),
+        fontWeight = FontWeight(940),
         fontSize = maxFontSize,
         lineHeight = maxFontSize,
         letterSpacing = (-1.5).sp,
@@ -407,7 +385,7 @@ internal fun RecapChip(text: String, color: Color, modifier: Modifier = Modifier
             .background(color.copy(alpha = 0.12f))
             .padding(horizontal = 14.dp, vertical = 7.dp),
         style = MaterialTheme.typography.labelLarge,
-        fontFamily = rememberRecapFlexFont(weight = 650, width = 106f),
+        fontWeight = FontWeight(650),
         color = color,
         maxLines = 1
     )
@@ -432,7 +410,7 @@ internal fun RecapStatTile(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            fontFamily = rememberRecapFlexFont(weight = 600, width = 104f),
+            fontWeight = FontWeight(600),
             color = color.copy(alpha = 0.78f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -440,7 +418,7 @@ internal fun RecapStatTile(
         BasicText(
             text = value,
             style = TextStyle(
-                fontFamily = rememberRecapFlexFont(weight = 800, width = 112f),
+                fontWeight = FontWeight(800),
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
                 color = color
@@ -497,7 +475,7 @@ internal fun RecapArtwork(
                 text = monogram,
                 modifier = Modifier.padding(8.dp),
                 style = TextStyle(
-                    fontFamily = rememberRecapFlexFont(weight = 860, width = 116f),
+                    fontWeight = FontWeight(860),
                     fontSize = 64.sp,
                     color = palette.onAccent,
                     textAlign = TextAlign.Center
@@ -544,7 +522,7 @@ internal fun RecapRankRow(
             text = rankText,
             modifier = Modifier.widthIn(min = 18.dp),
             style = MaterialTheme.typography.titleMedium,
-            fontFamily = rememberRecapFlexFont(weight = 820, width = 110f),
+            fontWeight = FontWeight(820),
             color = palette.content,
             textAlign = TextAlign.Center
         )
@@ -553,7 +531,7 @@ internal fun RecapRankRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
-                fontFamily = rememberRecapFlexFont(weight = 660, width = 104f),
+                fontWeight = FontWeight(660),
                 color = palette.content,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -572,7 +550,7 @@ internal fun RecapRankRow(
             Text(
                 text = trailing,
                 style = MaterialTheme.typography.labelLarge,
-                fontFamily = rememberRecapFlexFont(weight = 680, width = 104f),
+                fontWeight = FontWeight(680),
                 color = palette.content.copy(alpha = 0.85f),
                 maxLines = 1
             )

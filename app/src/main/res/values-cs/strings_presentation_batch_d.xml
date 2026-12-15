@@ -13,8 +13,6 @@
     <string name="presentation_batch_d_storage_internal">Interní úložiště</string>
     <string name="presentation_batch_d_storage_sd_card">Karta SD</string>
     <string name="presentation_batch_d_sd_card_unavailable">Karta SD teď není k dispozici.</string>
-    <string name="presentation_batch_d_cloud_sources_heading">Cloudové zdroje</string>
-    <string name="presentation_batch_d_cloud_only">Jen cloud</string>
     <string name="presentation_batch_d_max_albums_selection">Můžete vybrat nejvýše %1$d alb</string>
     <string name="presentation_batch_d_folder_name_fallback">Složka</string>
     <string name="presentation_batch_d_library_tabs_sheet_title">Karty knihovny</string>

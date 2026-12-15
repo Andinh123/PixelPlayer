@@ -2,8 +2,6 @@
 
 package com.lostf1sh.pixelplayeross.presentation.screens
 
-import com.lostf1sh.pixelplayeross.ui.theme.rememberDisplayFont
-import com.lostf1sh.pixelplayeross.ui.theme.withInterfaceFont
 
 import android.text.format.DateFormat as AndroidDateFormat
 import androidx.annotation.StringRes
@@ -132,11 +130,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -492,23 +487,6 @@ fun StatsScreen(
 
 // region Shared building blocks
 
-@OptIn(ExperimentalTextApi::class)
-@Composable
-private fun rememberStatsFlexFont(weight: Int, width: Float, rond: Float = 100f): FontFamily =
-    rememberDisplayFont(weight, width, rond) {
-        FontFamily(
-            Font(
-                resId = R.font.gflex_variable,
-                weight = FontWeight(weight),
-                variationSettings = FontVariation.Settings(
-                    FontVariation.weight(weight),
-                    FontVariation.width(width.coerceIn(25f, 151f)),
-                    FontVariation.Setting("ROND", rond)
-                )
-            )
-        )
-    }
-
 @Composable
 private fun StatsSectionHeader(
     title: String,
@@ -524,7 +502,7 @@ private fun StatsSectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            fontFamily = rememberStatsFlexFont(weight = 700, width = 118f),
+            fontWeight = FontWeight(700),
             color = MaterialTheme.colorScheme.onSurface
         )
         if (subtitle != null) {
@@ -652,7 +630,7 @@ private fun HeroVitalCard(
     onAccentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val valueFont = rememberStatsFlexFont(weight = 760, width = 118f)
+    val valueFont = FontWeight(760)
     Column(
         modifier = modifier
             .clip(AbsoluteSmoothCornerShape(26.dp, 80))
@@ -680,7 +658,7 @@ private fun HeroVitalCard(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                fontFamily = rememberStatsFlexFont(weight = 620, width = 108f),
+                fontWeight = FontWeight(620),
                 color = contentColor.copy(alpha = 0.86f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -697,7 +675,7 @@ private fun HeroVitalCard(
             BasicText(
                 text = value,
                 style = TextStyle(
-                    fontFamily = valueFont,
+                    fontWeight = valueFont,
                     fontSize = 40.sp,
                     lineHeight = 44.sp,
                     letterSpacing = (-0.5).sp,
@@ -719,7 +697,7 @@ private fun HeroVitalCard(
                 .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelMedium,
-            fontFamily = rememberStatsFlexFont(weight = 600, width = 104f),
+            fontWeight = FontWeight(600),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -1003,7 +981,7 @@ private fun HabitTile(
         Text(
             text = value,
             style = MaterialTheme.typography.headlineSmall,
-            fontFamily = rememberStatsFlexFont(weight = 750, width = 110f),
+            fontWeight = FontWeight(750),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -1011,7 +989,7 @@ private fun HabitTile(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            fontFamily = rememberStatsFlexFont(weight = 560, width = 102f),
+            fontWeight = FontWeight(560),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -1126,28 +1104,19 @@ private data class TimelineChartSpec(
     val horizontalContentPadding: Dp
 )
 
-@OptIn(ExperimentalTextApi::class)
 @Composable
 private fun rememberStatsSectionTitleStyle(): TextStyle {
     return remember {
         androidx.compose.ui.text.TextStyle(
-            fontFamily = FontFamily(
-                Font(
-                    resId = R.font.gflex_variable,
-                    variationSettings = FontVariation.Settings(
-                        FontVariation.weight(570)
-                    )
-                )
-            ),
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight(570),
             fontSize = 24.sp,
             lineHeight = 28.sp,
             letterSpacing = (-0.2).sp
         )
-    }.withInterfaceFont()
+    }
 }
 
-@OptIn(ExperimentalTextApi::class)
 @Composable
 private fun rememberStatsAxisLabelStyle(range: StatsTimeRange): TextStyle {
     val fontSize = when (range) {
@@ -1157,43 +1126,26 @@ private fun rememberStatsAxisLabelStyle(range: StatsTimeRange): TextStyle {
     }
     return remember(range, fontSize) {
         TextStyle(
-            fontFamily = FontFamily(
-                Font(
-                    resId = R.font.gflex_variable,
-                    variationSettings = FontVariation.Settings(
-                        FontVariation.weight(520)
-                    )
-                )
-            ),
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight(520),
             fontSize = fontSize,
             lineHeight = if (range == StatsTimeRange.YEAR) 12.sp else 11.sp,
             letterSpacing = 0.sp
         )
-    }.withInterfaceFont()
+    }
 }
 
-@OptIn(ExperimentalTextApi::class)
 @Composable
 private fun rememberStatsMetricValueStyle(compact: Boolean): TextStyle {
     return remember(compact) {
         TextStyle(
-            fontFamily = FontFamily(
-                Font(
-                    resId = R.font.genre_variable,
-                    variationSettings = FontVariation.Settings(
-                        FontVariation.weight(650),
-                        FontVariation.width(95f),
-                        FontVariation.grade(30)
-                    )
-                )
-            ),
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight(650),
             fontSize = if (compact) 10.sp else 12.sp,
             lineHeight = if (compact) 12.sp else 14.sp,
             letterSpacing = 0.sp
         )
-    }.withInterfaceFont()
+    }
 }
 
 @Composable
@@ -2011,11 +1963,7 @@ private fun RotationTabSelector(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
-                            fontFamily = rememberStatsFlexFont(
-                                weight = if (selected) 720 else 560,
-                                width = if (selected) 122f else 104f,
-                                rond = if (selected) 92f else 100f
-                            ),
+                            fontWeight = FontWeight(if (selected) 720 else 560),
                             maxLines = 1,
                             softWrap = false
                         )
@@ -2116,7 +2064,7 @@ private fun RotationSpotlightCard(
                 Text(
                     text = NumberFormat.getIntegerInstance().format(1),
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = rememberStatsFlexFont(weight = 800, width = 110f),
+                    fontWeight = FontWeight(800),
                     color = MaterialTheme.colorScheme.onTertiary
                 )
             }
@@ -2129,13 +2077,13 @@ private fun RotationSpotlightCard(
             Text(
                 text = stringResource(R.string.presentation_batch_g_stats_top_pick),
                 style = MaterialTheme.typography.labelMedium,
-                fontFamily = rememberStatsFlexFont(weight = 650, width = 110f),
+                fontWeight = FontWeight(650),
                 color = content.copy(alpha = 0.76f)
             )
             Text(
                 text = entry.title,
                 style = MaterialTheme.typography.titleLarge,
-                fontFamily = rememberStatsFlexFont(weight = 720, width = 110f),
+                fontWeight = FontWeight(720),
                 color = content,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -2173,7 +2121,7 @@ private fun SpotlightStatChip(text: String, contentColor: Color) {
             .background(contentColor.copy(alpha = 0.10f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
         style = MaterialTheme.typography.labelMedium,
-        fontFamily = rememberStatsFlexFont(weight = 650, width = 104f),
+        fontWeight = FontWeight(650),
         color = contentColor,
         maxLines = 1
     )
@@ -2217,7 +2165,7 @@ private fun RotationRankRow(
             text = NumberFormat.getIntegerInstance().format(rank),
             modifier = Modifier.width(20.dp),
             style = MaterialTheme.typography.titleMedium,
-            fontFamily = rememberStatsFlexFont(weight = 740, width = 108f),
+            fontWeight = FontWeight(740),
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center
         )
@@ -2234,7 +2182,7 @@ private fun RotationRankRow(
             Text(
                 text = entry.title,
                 style = MaterialTheme.typography.titleSmall,
-                fontFamily = rememberStatsFlexFont(weight = 640, width = 104f),
+                fontWeight = FontWeight(640),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -2271,7 +2219,7 @@ private fun RotationRankRow(
             Text(
                 text = formatListeningDurationCompact(entry.durationMs),
                 style = MaterialTheme.typography.labelLarge,
-                fontFamily = rememberStatsFlexFont(weight = 700, width = 106f),
+                fontWeight = FontWeight(700),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
@@ -2342,7 +2290,7 @@ private fun MonogramArtwork(
         Text(
             text = initials,
             style = if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleMedium,
-            fontFamily = rememberStatsFlexFont(weight = 760, width = 112f),
+            fontWeight = FontWeight(760),
             color = MaterialTheme.colorScheme.onTertiaryContainer
         )
     }
@@ -2440,7 +2388,7 @@ private fun ListeningVarietyCard(
                         Text(
                             text = formatListeningDurationCompact(slice.durationMs),
                             style = MaterialTheme.typography.labelLarge,
-                            fontFamily = rememberStatsFlexFont(weight = 620, width = 104f),
+                            fontWeight = FontWeight(620),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -2533,7 +2481,7 @@ private fun VarietyMetricPill(
         Text(
             text = value,
             style = MaterialTheme.typography.headlineSmall,
-            fontFamily = rememberStatsFlexFont(weight = 760, width = 112f),
+            fontWeight = FontWeight(760),
             color = contentColor,
             maxLines = 1
         )

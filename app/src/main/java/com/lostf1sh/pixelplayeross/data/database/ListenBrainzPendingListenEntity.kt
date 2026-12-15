@@ -21,7 +21,7 @@ data class ListenBrainzPendingListenEntity(
     @ColumnInfo(name = "release_name") val releaseName: String? = null,
     @ColumnInfo(name = "duration_ms") val durationMs: Long? = null,
     @ColumnInfo(name = "recording_mbid") val recordingMbid: String? = null,
-    /** One of [ListenBrainzSource] — which per-source toggle admitted this listen. */
+    /** One of [ListenBrainzSource]. */
     @ColumnInfo(name = "source") val source: String,
     @ColumnInfo(name = "attempts", defaultValue = "0") val attempts: Int = 0,
     @ColumnInfo(name = "created_at_ms") val createdAtMs: Long
@@ -30,12 +30,4 @@ data class ListenBrainzPendingListenEntity(
 /** Playback source labels stored in [ListenBrainzPendingListenEntity.source]. */
 object ListenBrainzSource {
     const val LOCAL = "LOCAL"
-    const val NAVIDROME = "NAVIDROME"
-    const val JELLYFIN = "JELLYFIN"
-
-    fun fromSourceType(sourceType: Int): String = when (sourceType) {
-        SourceType.NAVIDROME -> NAVIDROME
-        SourceType.JELLYFIN -> JELLYFIN
-        else -> LOCAL
-    }
 }

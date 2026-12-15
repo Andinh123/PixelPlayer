@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_downloads_title">Downloads</string>
+    <string name="link_downloads_settings_subtitle">Save audio from YouTube and other links</string>
+    <string name="link_downloads_hint">Share a link to PixelPlayer from another app, or paste one here. Tracks are saved to Music/PixelPlayer.</string>
+    <string name="link_downloads_input_label">Link</string>
+    <string name="link_downloads_active_section">In progress</string>
+    <string name="link_downloads_waiting_section">Waiting for YouTube</string>
+    <string name="link_downloads_waiting_explanation">YouTube has had enough downloads for now. One song is tried now and then, and the rest follow once that works.</string>
+    <string name="link_downloads_waiting_until">YouTube has had enough downloads for now. One song is tried around %1$s, and the rest follow once that works.</string>
+    <string name="link_downloads_waiting_reason">YouTube says: “%1$s”</string>
+    <string name="link_downloads_try_now">Try now</string>
+    <string name="link_downloads_retry_all">Retry all</string>
+    <string name="link_download_status_waiting">Waiting for YouTube, tried again by itself</string>
+    <string name="link_download_limit_gave_up">YouTube kept refusing this one. Try again later.</string>
+    <string name="link_batch_notification_paused">Downloads paused by YouTube</string>
+    <string name="link_batch_notification_waiting">%1$d saved, %2$d waiting and tried again by themselves</string>
+    <string name="link_downloads_failed_section">Failed</string>
+    <string name="link_downloads_completed_section">Saved</string>
+    <string name="link_downloads_empty_title">No downloads yet</string>
+    <string name="link_downloads_empty_subtitle">In YouTube, tap Share and choose PixelPlayer.</string>
+
+    <string name="link_download_activity_label">Download audio</string>
+    <string name="link_download_sheet_title">Download audio</string>
+    <string name="link_download_action">Download</string>
+    <string name="link_download_again">Download again</string>
+    <string name="link_download_play">Play</string>
+    <string name="link_download_retry">Retry</string>
+    <string name="link_download_more">More options</string>
+    <string name="link_download_open_link">Open link</string>
+    <string name="link_download_copy_link">Copy link</string>
+    <string name="link_download_share_link">Share link</string>
+    <string name="link_download_copy_error">Copy error message</string>
+    <string name="link_download_copied">Copied</string>
+    <string name="link_download_no_browser">No app can open this link.</string>
+    <string name="link_download_forget">Remove from list</string>
+    <string name="link_download_available">Already in your library</string>
+    <string name="link_download_already_running">This link is already downloading.</string>
+    <string name="link_download_no_link">There is no web link in what was shared.</string>
+    <string name="link_download_playlist_unsupported">This link is a whole playlist. Open a track in it and share that instead.</string>
+    <string name="link_download_started">Download started</string>
+
+    <string name="link_batch_import_file">Import links from a .txt file</string>
+    <string name="link_batch_import_file_hint">One link on each line. You choose the format and quality once, for all of them.</string>
+    <string name="link_batch_unreadable_file">This file can’t be read as a list of links.</string>
+    <string name="link_batch_nothing_to_download">There is nothing new to download in this file.</string>
+    <plurals name="link_batch_ready">
+        <item quantity="one">%1$d track to download</item>
+        <item quantity="other">%1$d tracks to download, all with these settings</item>
+    </plurals>
+    <plurals name="link_batch_saved">
+        <item quantity="one">%1$d is already in your library</item>
+        <item quantity="other">%1$d are already in your library</item>
+    </plurals>
+    <plurals name="link_batch_running">
+        <item quantity="one">%1$d is already downloading</item>
+        <item quantity="other">%1$d are already downloading</item>
+    </plurals>
+    <plurals name="link_batch_playlists">
+        <item quantity="one">%1$d link is a whole playlist and is left out</item>
+        <item quantity="other">%1$d links are whole playlists and are left out</item>
+    </plurals>
+    <plurals name="link_batch_unreadable_lines">
+        <item quantity="one">%1$d line has no web link</item>
+        <item quantity="other">%1$d lines have no web link</item>
+    </plurals>
+    <plurals name="link_batch_action">
+        <item quantity="one">Download %1$d track</item>
+        <item quantity="other">Download %1$d tracks</item>
+    </plurals>
+    <plurals name="link_batch_started">
+        <item quantity="one">Downloading %1$d track</item>
+        <item quantity="other">Downloading %1$d tracks</item>
+    </plurals>
+    <string name="link_batch_notification_position">%1$d of %2$d</string>
+    <string name="link_batch_notification_complete">Link list finished</string>
+    <plurals name="link_batch_notification_saved">
+        <item quantity="one">%1$d track saved</item>
+        <item quantity="other">%1$d tracks saved</item>
+    </plurals>
+    <string name="link_batch_notification_saved_and_failed">%1$d saved, %2$d failed</string>
+
+    <string name="link_download_format">Format</string>
+    <string name="link_download_format_opus" translatable="false">Opus</string>
+    <string name="link_download_format_opus_desc">Best sound for its size. YouTube’s own format, so nothing is lost in conversion.</string>
+    <string name="link_download_format_aac" translatable="false">AAC</string>
+    <string name="link_download_format_aac_desc">Saved as .m4a. Plays on nearly everything, Apple devices included.</string>
+    <string name="link_download_format_mp3" translatable="false">MP3</string>
+    <string name="link_download_format_mp3_desc">Plays anywhere, old car stereos included. Always converted, so files are larger.</string>
+    <string name="link_download_quality">Quality</string>
+    <string name="link_download_quality_best">Best</string>
+    <string name="link_download_quality_high">High</string>
+    <string name="link_download_quality_medium">Medium</string>
+    <string name="link_download_quality_low">Low</string>
+    <string name="link_download_quality_kbps">%1$s · %2$d kbps</string>
+    <string name="link_download_quality_original">%1$s · original</string>
+
+    <string name="link_download_status_queued">Waiting to start</string>
+    <string name="link_download_status_preparing">Getting ready…</string>
+    <string name="link_download_status_percent">Downloading · %1$d%%</string>
+    <string name="link_download_status_finishing">Adding tags and cover…</string>
+    <string name="link_download_cancelled">Cancelled</string>
+    <string name="link_download_failed_fallback">The download failed. Check your connection and try again.</string>
+
+    <string name="link_download_channel_progress">Downloads in progress</string>
+    <string name="link_download_channel_results">Finished downloads</string>
+    <string name="link_download_notification_progress">Downloading audio</string>
+    <string name="link_download_notification_complete">%1$s · Saved, tap to play</string>
+    <string name="link_download_notification_failed">Download failed</string>
+
+    <string name="audio_editor_open">Cut, trim or merge</string>
+    <string name="audio_editor_title">Edit audio</string>
+    <string name="audio_editor_trim">Trim</string>
+    <string name="audio_editor_trim_desc">Keep the selected part.</string>
+    <string name="audio_editor_cut">Cut</string>
+    <string name="audio_editor_cut_desc">Remove the selected part and join the rest.</string>
+    <string name="audio_editor_merge">Merge</string>
+    <string name="audio_editor_merge_desc">Join songs into one, in this order.</string>
+    <string name="audio_editor_start">Start</string>
+    <string name="audio_editor_end">End</string>
+    <string name="audio_editor_earlier">Half a second earlier</string>
+    <string name="audio_editor_later">Half a second later</string>
+    <string name="audio_editor_add_songs">Add songs</string>
+    <string name="audio_editor_move_up">Move up</string>
+    <string name="audio_editor_move_down">Move down</string>
+    <string name="audio_editor_remove_song">Remove</string>
+    <string name="audio_editor_result">Result: %1$s</string>
+    <string name="audio_editor_name">Name</string>
+    <string name="audio_editor_default_title">%1$s (edit)</string>
+    <string name="audio_editor_preview">Preview</string>
+    <string name="audio_editor_stop">Stop</string>
+    <string name="audio_editor_save">Save as new</string>
+    <string name="audio_editor_saved">Saved to Music/PixelPlayer. The original is unchanged.</string>
+    <string name="audio_editor_failed">The edit could not be saved.</string>
+    <string name="audio_editor_unavailable">This song’s file can’t be edited.</string>
+
+    <string name="song_list_imported">%1$s: %2$d songs added, %3$d not on this device yet</string>
+    <plurals name="song_list_missing">
+        <item quantity="one">%1$d song is not on this device yet</item>
+        <item quantity="other">%1$d songs are not on this device yet</item>
+    </plurals>
+    <string name="song_list_missing_explanation">These take their place in the playlist by themselves once they are in your library.</string>
+
+    <string name="youtube_source">YouTube</string>
+    <string name="youtube_source_library">My library</string>
+    <string name="youtube_search_hint">Search YouTube</string>
+    <string name="youtube_search_title">Find music on YouTube</string>
+    <string name="youtube_search_explanation">Type what you’re looking for and press Search. Tap a result to listen, or save it with the download button.</string>
+    <string name="youtube_searching">Searching YouTube…</string>
+    <string name="youtube_search_nothing">No videos found</string>
+    <string name="youtube_search_failed">YouTube can’t be reached. Check your connection and try again.</string>
+    <string name="youtube_views">%1$s views</string>
+
+    <string name="library_search_open">Search songs</string>
+    <string name="library_search_hint">Search your songs</string>
+    <string name="library_search_explanation">Type a title, artist or album</string>
+    <string name="library_search_close">Close search</string>
+    <string name="library_search_clear">Clear</string>
+    <string name="library_search_nothing">No songs match this.</string>
+    <plurals name="library_search_count">
+        <item quantity="one">%1$d song found</item>
+        <item quantity="other">%1$d songs found</item>
+    </plurals>
+    <string name="library_reorder">Reorder</string>
+    <string name="library_reorder_hint">Drag a handle, or tap it for more</string>
+    <string name="library_reorder_to_top">Bring to front</string>
+    <string name="library_reorder_to_bottom">Send to back</string>
+    <string name="library_reorder_done">Done</string>
+
+    <string name="cover_search_open">Find cover online</string>
+    <string name="cover_search_title">Album covers</string>
+    <string name="cover_search_explanation">Choosing a cover also fills in the album’s name. You can change it before saving.</string>
+    <string name="cover_search_field">Artist, album or song</string>
+    <string name="cover_search_action">Search</string>
+    <string name="cover_search_empty">No covers found. Try fewer words, or only the artist and album.</string>
+    <string name="cover_search_failed">The covers could not be loaded. Check your connection and try again.</string>
+
+    <string name="musicbrainz_busy">MusicBrainz has too many visitors right now. Try again in a few minutes.</string>
+    <string name="musicbrainz_auto_match_title">Match downloads with MusicBrainz</string>
+    <string name="musicbrainz_auto_match_subtitle">Fill in the album, year and identifiers of downloaded tracks</string>
+</resources>

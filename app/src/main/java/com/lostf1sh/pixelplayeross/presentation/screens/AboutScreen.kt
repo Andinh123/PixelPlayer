@@ -596,7 +596,6 @@ private fun AboutSupportCard(
                 listOf(
                     stringResource(R.string.about_support_chip_foss),
                     stringResource(R.string.about_support_chip_ci),
-                    stringResource(R.string.about_support_chip_streaming),
                 ).forEach { label ->
                     Surface(
                         shape = AbsoluteSmoothCornerShape(16.dp, 60),

@@ -79,7 +79,7 @@ class ThirdPartyNoticesTest {
         val notices = parseThirdPartyNotices(asset.readText())
 
         assertTrue(notices.isNotEmpty())
-        assertTrue(notices.any { it.category == LicenseCategory.FONTS })
+        assertTrue(notices.none { it.category == LicenseCategory.FONTS }, "the app ships no fonts")
         notices.forEach { notice ->
             assertTrue(notice.name.isNotBlank(), "name of $notice")
             assertTrue(notice.licenseName.isNotBlank(), "license of $notice")

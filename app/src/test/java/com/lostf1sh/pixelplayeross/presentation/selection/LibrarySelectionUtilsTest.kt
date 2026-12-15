@@ -1,6 +1,5 @@
 package com.lostf1sh.pixelplayeross.presentation.selection
 
-import com.lostf1sh.pixelplayeross.data.model.StorageFilter
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -8,18 +7,6 @@ import org.junit.jupiter.api.Test
 class LibrarySelectionUtilsTest {
 
     private data class Item(val id: Long, val label: String)
-
-    @Test
-    fun `hidden local media forces online filter for category batch actions`() {
-        assertEquals(
-            StorageFilter.ONLINE,
-            effectiveLibraryStorageFilter(StorageFilter.ALL, hideLocalMedia = true),
-        )
-        assertEquals(
-            StorageFilter.OFFLINE,
-            effectiveLibraryStorageFilter(StorageFilter.OFFLINE, hideLocalMedia = false),
-        )
-    }
 
     @Test
     fun `toggleOrderedSelection preserves selection order and removes by identity`() {

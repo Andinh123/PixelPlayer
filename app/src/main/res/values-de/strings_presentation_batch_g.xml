@@ -69,10 +69,6 @@
     <string name="presentation_batch_g_album_sel_limit">Limit: %1$d Alben pro Auswahl.</string>
     <string name="presentation_batch_g_album_sel_queue_hint">Queue + Abspielen beachtet die Auswahlreihenfolge.</string>
     <string name="presentation_batch_g_album_sel_selected">ausgewählt</string>
-    <string name="presentation_batch_g_app_tagline">Musikplayer</string>
-    <string name="sidebar_edit_shortcuts">Shortcuts bearbeiten</string>
-    <string name="sidebar_shortcuts_dialog_title">Seitenleisten-Shortcuts</string>
-    <string name="sidebar_open">Menü öffnen</string>
     <string name="presentation_batch_g_artist_cd_configure">Konfigurieren</string>
     <string name="presentation_batch_g_artist_ex_1_in">\"Artist1/Artist2\"</string>
     <string name="presentation_batch_g_artist_ex_1_out">Artist1, Artist2</string>
@@ -116,68 +112,6 @@
     <string name="presentation_batch_g_backup_schema">Schema</string>
     <string name="presentation_batch_g_backup_transfer_progress">Übertragung läuft…</string>
     <string name="presentation_batch_g_backup_unknown">Unbekannt</string>
-    <string name="presentation_batch_g_beta_sheet_avoid_1">Generische Berichte wie \"Es funktioniert nicht\".</string>
-    <string name="presentation_batch_g_beta_sheet_avoid_2">Mehrere nicht zusammenhängende Probleme in einem einzigen Issue.</string>
-    <string name="presentation_batch_g_beta_sheet_avoid_3">Unzensierte Protokolle oder Screenshots mit privaten Daten.</string>
-    <string name="presentation_batch_g_beta_sheet_avoid_title">Bitte vermeiden</string>
-    <string name="presentation_batch_g_beta_sheet_before_1">Suche in bestehenden offenen und geschlossenen Issues, um Duplikate zu vermeiden.</string>
-    <string name="presentation_batch_g_beta_sheet_before_3">Starte die App neu und überprüfe, ob das Problem weiterhin besteht.</string>
-    <string name="presentation_batch_g_beta_sheet_before_4">Versuche, es zu reproduzieren, und notiere die genauen Schritte.</string>
-    <string name="presentation_batch_g_beta_sheet_before_title">Vor dem Erstellen eines Issues</string>
-    <string name="presentation_batch_g_beta_sheet_bug_actual">Tatsächliches Verhalten:</string>
-    <string name="presentation_batch_g_beta_sheet_bug_expected">Erwartetes Verhalten:</string>
-    <string name="presentation_batch_g_beta_sheet_bug_frequency">Wie oft tritt es auf? Immer / Manchmal / Selten.</string>
-    <string name="presentation_batch_g_beta_sheet_bug_logs">Protokolle / Stacktrace: falls verfügbar.</string>
-    <string name="presentation_batch_g_beta_sheet_bug_screenshot">Screenshot / Video: falls verfügbar.</string>
-    <string name="presentation_batch_g_beta_sheet_bug_steps">Schritte zum Abspielen/Reproduzieren: 1. 2. 3.</string>
-    <string name="presentation_batch_g_beta_sheet_bug_summary">Kurze Zusammenfassung:</string>
-    <string name="presentation_batch_g_beta_sheet_bug_summary_text">Kopiere diese Felder, wenn sich etwas falsch verhält oder abstürzt.</string>
-    <string name="presentation_batch_g_beta_sheet_bug_template_title">Fehlerbericht</string>
-    <string name="presentation_batch_g_beta_sheet_bug_title">Fehlerbericht</string>
-    <string name="presentation_batch_g_beta_sheet_env_android">Android-Version:</string>
-    <string name="presentation_batch_g_beta_sheet_env_device">Gerätemodell:</string>
-    <string name="presentation_batch_g_beta_sheet_env_extra">Zusätzlicher Kontext: SD-Kartennutzung, spezielle Einstellungen, Berechtigungen usw.</string>
-    <string name="presentation_batch_g_beta_sheet_env_source">Installationsquelle: GitHub-Release, Debug-Build, Nightly-Build usw.</string>
-    <string name="presentation_batch_g_beta_sheet_env_title">Umgebung</string>
-    <string name="presentation_batch_g_beta_sheet_expect_1">Fehler, Abstürze oder unvollständige Funktionen können unerwartet auftreten.</string>
-    <string name="presentation_batch_g_beta_sheet_expect_2">Einige Funktionen können sich ohne vorherige Ankündigung ändern oder entfernt werden.</string>
-    <string name="presentation_batch_g_beta_sheet_expect_3">Beta-Builds können instabiler sein als Release-Versionen.</string>
-    <string name="presentation_batch_g_beta_sheet_expect_4">Suche immer nach Updates, bevor du ein bekanntes Problem meldest.</string>
-    <string name="presentation_batch_g_beta_sheet_expect_summary">Was Beta-Builds während des Testens ändern, beschädigen oder verbessern können.</string>
-    <string name="presentation_batch_g_beta_sheet_expect_title">Was dich erwartet</string>
-    <string name="presentation_batch_g_beta_sheet_feature_alternatives">Berücksichtigte Alternativen: Gibt es andere Ansätze?</string>
-    <string name="presentation_batch_g_beta_sheet_feature_mockup">Mockup oder Referenzbild, falls verfügbar.</string>
-    <string name="presentation_batch_g_beta_sheet_feature_problem">Problembeschreibung: Welches Problem möchtest du lösen?</string>
-    <string name="presentation_batch_g_beta_sheet_feature_scope">Umfang: Welche Bildschirme oder Abläufe sind betroffen?</string>
-    <string name="presentation_batch_g_beta_sheet_feature_solution">Vorgeschlagene Lösung: Wie soll es funktionieren?</string>
-    <string name="presentation_batch_g_beta_sheet_feature_summary">Kopiere diese Felder, wenn du eine neue Funktion oder Verbesserung wünschst.</string>
-    <string name="presentation_batch_g_beta_sheet_feature_title">Feature-Anfrage</string>
-    <string name="presentation_batch_g_beta_sheet_github_body">Suche zuerst nach bestehenden Problemen und öffne dann einen gezielten Bericht für Fehler, Abstürze, Anfragen oder Fragen.</string>
-    <string name="presentation_batch_g_beta_sheet_github_title">GitHub-Problem-Shortcut</string>
-    <string name="presentation_batch_g_beta_sheet_issue_type_bug">Fehlerbericht (Bug report): Etwas verhält sich falsch.</string>
-    <string name="presentation_batch_g_beta_sheet_issue_type_feature">Feature-Anfrage: Füge eine neue Funktion oder Verbesserung hinzu.</string>
-    <string name="presentation_batch_g_beta_sheet_issue_type_question">Frage: Nutze Diskussionen (Discussions), falls aktiviert, oder öffne ein Issue mit einem Frage-Label.</string>
-    <string name="presentation_batch_g_beta_sheet_issue_type_title">Welcher Issue-Typ?</string>
-    <string name="presentation_batch_g_beta_sheet_nightly_access">Greife darauf über die GitHub Actions-Workflow-Artefakte des Repositories zu, falls verfügbar.</string>
-    <string name="presentation_batch_g_beta_sheet_nightly_body">Nightly-Builds werden aus dem neuesten Commit generiert und können unfertige Änderungen, temporäre Fehler oder Regressionen enthalten. Sie sind experimenteller als offizielle Releases.</string>
-    <string name="presentation_batch_g_beta_sheet_nightly_report_body">Wenn du ein Problem aus einem Nightly-Build meldest, erwähne immer, dass es in einem Nightly-Build und nicht im offiziellen Release aufgetreten ist. Gib nach Möglichkeit das Erstellungsdatum, den Namen oder die Nummer des Workflow-Runs oder den Commit-SHA an. Überprüfe auch, ob dasselbe Problem in der neuesten offiziellen Version auftritt.</string>
-    <string name="presentation_batch_g_beta_sheet_nightly_report_title">Probleme in Nightlies melden</string>
-    <string name="presentation_batch_g_beta_sheet_nightly_summary">Wie sich Nightlies von Releases unterscheiden und was anzugeben ist, wenn sie fehlerhaft sind.</string>
-    <string name="presentation_batch_g_beta_sheet_nightly_title">Nightly-Builds</string>
-    <string name="presentation_batch_g_beta_sheet_open_issues">GitHub Issues öffnen</string>
-    <string name="presentation_batch_g_beta_sheet_privacy_body">Entferne persönliche oder private Informationen, bevor du Protokolle, Screenshots oder Videos veröffentlichst.</string>
-    <string name="presentation_batch_g_beta_sheet_privacy_title">Datenschutzhinweis</string>
-    <string name="presentation_batch_g_beta_sheet_quality_summary">Mach den Bericht einfach zu triage und sicher zu teilen.</string>
-    <string name="presentation_batch_g_beta_sheet_quality_title">Titel, Datenschutz und Umfang</string>
-    <string name="presentation_batch_g_beta_sheet_report_bug">Fehler oder Absturz melden</string>
-    <string name="presentation_batch_g_beta_sheet_report_summary">Eine kurze Checkliste vor dem Erstellen eines neuen Issues.</string>
-    <string name="presentation_batch_g_beta_sheet_report_title">Wie man Probleme meldet</string>
-    <string name="presentation_batch_g_beta_sheet_title_example_1">Equalizer: Anzeige verschiebt sich beim Wechseln der Preset-Tabs</string>
-    <string name="presentation_batch_g_beta_sheet_title_example_2">Suche: Verlaufsliste wird bei leerer Suchanfrage nicht angezeigt</string>
-    <string name="presentation_batch_g_beta_sheet_title_example_3">Feature: Sortieroption \"Kürzlich hinzugefügt\" für Playlists hinzufügen</string>
-    <string name="presentation_batch_g_beta_sheet_title_examples_title">Gute Issue-Titel</string>
-    <string name="presentation_batch_g_beta_sheet_welcome_body">Du verwendest eine Beta-Version, die Fehler, Abstürze oder experimentelle Funktionen enthalten kann. Hilf uns bei der Verbesserung, indem du Probleme meldest.</string>
-    <string name="presentation_batch_g_beta_sheet_welcome_body_stable">Du verwendest die stabile Release-Version. Wirf einen Blick ins Changelog, um zu sehen, was neu ist, und melde alles, was sich seltsam verhält.</string>
     <string name="presentation_batch_g_brick_cd_close">Schließen</string>
     <string name="presentation_batch_g_brick_drag_paddle">Ziehen, um das Paddel zu bewegen</string>
     <string name="presentation_batch_g_brick_game_over">GAME OVER</string>
@@ -197,15 +131,6 @@
     <string name="presentation_batch_g_brick_try_again">Nochmal versuchen?</string>
     <string name="presentation_batch_g_cd_selected">Ausgewählt</string>
     <string name="presentation_batch_g_cd_switch_on">Schalter an</string>
-    <string name="presentation_batch_g_changelog_sec_improvements">Verbesserungen</string>
-    <string name="presentation_batch_g_changelog_sec_initial_release">Erstveröffentlichung</string>
-    <string name="presentation_batch_g_changelog_sec_release_readiness">Release-Vorbereitung</string>
-    <string name="presentation_batch_g_changelog_sec_removed_for_foss">Für FOSS entfernt</string>
-    <string name="presentation_batch_g_changelog_sec_security_privacy">Sicherheit und Datenschutz</string>
-    <string name="presentation_batch_g_changelog_sec_under_the_hood">Unter der Haube</string>
-    <string name="presentation_batch_g_changelog_sec_whats_new">Was ist neu</string>
-    <string name="presentation_batch_g_changelog_title">Changelog</string>
-    <string name="presentation_batch_g_changelog_view_github">Auf GitHub anzeigen</string>
     <string name="presentation_batch_g_daily_mix_based_on_history">Basierend auf dem Verlauf</string>
     <string name="presentation_batch_g_daily_mix_heading">DAILY MIX</string>
     <string name="presentation_batch_g_daily_mix_queue_name">Daily Mix</string>
@@ -356,147 +281,11 @@
     <string name="presentation_batch_g_stats_title">Hörstatistiken</string>
     <string name="presentation_batch_g_stats_top_three_share_label">Top-3-Anteil</string>
     <string name="presentation_batch_g_stats_track_concentration_subtitle">Wie sich die Hörzeit auf die Top-Titel verteilt.</string>
-    <string name="presentation_batch_g_streaming_subtitle">Musik aus deinen Cloud-Accounts streamen</string>
-    <string name="presentation_batch_g_streaming_title">Cloud-Streaming</string>
     <string name="presentation_batch_g_sync_percent">%1$d%%</string>
-    <string name="presentation_batch_g_topbar_build_debug">Debug</string>
-    <string name="presentation_batch_g_topbar_build_stable">Stabil</string>
-    <string name="presentation_batch_g_topbar_cd_changelog">Changelog</string>
     <string name="presentation_batch_g_yes">Ja</string>
     <string name="presentation_batch_g_artist_info_body">PixelPlayerOSS teilt Künstler-Tags anhand von Zeichen-Trennzeichen (/, ;, &amp;) und Wort-Trennzeichen (feat., ft., vs., x). Bei Wort-Trennzeichen wird die Groß-/Kleinschreibung nicht beachtet.
 
 „Künstler aus Titel extrahieren“ erkennt Muster wie (feat. Künstler) in Songtiteln.
 
 Mit einem Backslash (\) lassen sich Zeichen-Trennzeichen maskieren.</string>
-    <string name="presentation_batch_g_beta_sheet_welcome_title">Willkommen bei PixelPlayerOSS %1$s</string>
-    <string name="presentation_batch_g_beta_sheet_before_2">Aktualisiere auf die neueste PixelPlayerOSS-Version und prüfe, ob das Problem weiterhin auftritt.</string>
-    <string name="presentation_batch_g_beta_sheet_env_version">PixelPlayerOSS-Version:</string>
-    <string-array name="presentation_batch_g_changelog_060_whats_new">
-        <item>Zuletzt gespielt und die Wiederherstellung der dauerhaften Queue halten deine Hörsitzung bereit.</item>
-        <item>Backup &amp; Wiederherstellung v3 und Tools zur Kontoverwaltung sind jetzt enthalten.</item>
-        <item>Lyrics sind klüger geworden: mit manuellem Such-Fallback und Verbesserungen bei der Speicherung.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_060_improvements">
-        <item>Umfassende Performance-Überarbeitung bei Start, Bibliothek, Queue und Player-Interaktionen.</item>
-        <item>Navigation und Suche sind zuverlässiger, mit sichererer Routenverarbeitung.</item>
-        <item>Verbesserte Kompatibilität der Audiowiedergabe mit mehr Geräten und Formaten.</item>
-        <item>Mehrfachauswahl wurde auf Songs, Alben und Playlists ausgeweitet.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_060_fixes">
-        <item>Queue- und Shuffle-Verhalten sind jetzt stabiler und vorhersehbarer.</item>
-        <item>Probleme mit dem Sleep Timer, der Navigation im Dateien-Tab und Abstürze bei Album-Künstlern wurden behoben.</item>
-        <item>Das Laden von Widgets und die Stabilität des Dienstes wurden verbessert, um Überhitzung und Speicherprobleme zu verringern.</item>
-        <item>Allgemeine Fehlerbehebungen und UI-Feinschliff in der gesamten App.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_050_highlights">
-        <item>Material 3 Expressive UI-Update</item>
-        <item>10-Band-Equalizer &amp; Effekte</item>
-        <item>Neuer Ablauf für die Bibliotheks-Synchronisierung</item>
-        <item>M3U-Playlist-Import/-Export</item>
-        <item>Deezer-Integration für Künstlerbilder</item>
-        <item>Eigene Playlist-Cover</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_050_improvements">
-        <item>Überarbeitung der Einstellungsarchitektur</item>
-        <item>Queue- &amp; Player-Animationen</item>
-        <item>Baseline Profiles &amp; Performance</item>
-        <item>Besseres Lyrics-System mit Sync-Offset</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_050_fixes">
-        <item>Stabilität des Player-Sheets</item>
-        <item>Allgemeine Fehlerbehebungen &amp; Aufräumarbeiten</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_040_highlights">
-        <item>Große Neugestaltung der Navigation</item>
-        <item>Neuer Datei-Explorer zur Auswahl von Quellverzeichnissen</item>
-        <item>Nahtloser Wechsel zwischen Remote-Geräten</item>
-        <item>Lückenloser Übergang zwischen Songs</item>
-        <item>Crossfade-Steuerung</item>
-        <item>Neue Funktion für benutzerdefinierte Übergänge (nur für Playlists)</item>
-        <item>Die Wiedergabe läuft nach dem Schließen der App weiter</item>
-        <item>UI-Optimierungen</item>
-        <item>Verbesserte Statistikfunktion</item>
-        <item>Neu gestaltete Queue-Steuerung mit mehr Funktionen</item>
-        <item>Bessere Unterstützung verschiedener Dateitypen für Wiedergabe und Metadatenbearbeitung</item>
-        <item>Verbesserte Berechtigungsverwaltung</item>
-        <item>Kleinere Fehlerbehebungen</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_030_whats_new">
-        <item>Ein umfangreicheres Statistik-Hub mit tieferen Einblicken in deine Hörsitzungen.</item>
-        <item>Ein schwebender Quick-Player zum sofortigen Öffnen und Vorhören lokaler Dateien.</item>
-        <item>Ein Ordner-Tab mit baumartiger Navigation und Playlist-tauglicher Ansicht.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_030_improvements">
-        <item>Die gesamte Material-3-Oberfläche wurde für ein saubereres, stimmigeres Erlebnis verfeinert.</item>
-        <item>Die Metadatenbearbeitung unterstützt jetzt das Ändern des Covers.</item>
-        <item>Animationen und Übergänge in der ganzen App wurden geglättet – für eine flüssigere Navigation.</item>
-        <item>Das Layout des Künstlerbildschirms wurde mit mehr Details und Feinschliff verbessert.</item>
-        <item>Die Erstellung von DailyMix und YourMix wurde mit klügeren, abwechslungsreicheren Auswahlen aufgewertet.</item>
-        <item>Suchrelevanz und -darstellung wurden für schnelleres Entdecken verbessert.</item>
-        <item>Unterstützung für ein breiteres Spektrum an Audiodateiformaten.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_030_fixes">
-        <item>Metadaten-Eigenheiten behoben, damit Song-Details überall korrekt bleiben.</item>
-        <item>Benachrichtigungs-Shortcuts wiederhergestellt, damit sie zuverlässig zurück zur Wiedergabe führen.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_020_added">
-        <item>Changelog in der App, damit du über die neuesten Funktionen auf dem Laufenden bleibst.</item>
-        <item>Unterstützung für .LRC-Dateien, sowohl eingebettet als auch extern.</item>
-        <item>Unterstützung für Offline-Lyrics.</item>
-        <item>Synchronisierte Lyrics (passend zum Song).</item>
-        <item>Neuer Bildschirm zur Anzeige der gesamten Queue.</item>
-        <item>Songs in der Queue umsortieren und entfernen.</item>
-        <item>Mini-Player-Gesten (nach unten wischen zum Schließen).</item>
-        <item>Weitere Material-Animationen hinzugefügt.</item>
-        <item>Neue Einstellungen, um Aussehen und Bedienung anzupassen.</item>
-        <item>Neue Einstellungen zum Leeren des Caches.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_020_changed">
-        <item>Komplett neu gestaltete Benutzeroberfläche.</item>
-        <item>Komplett neu gestalteter Player.</item>
-        <item>Performance-Verbesserungen in der Bibliothek.</item>
-        <item>Schnellerer App-Start.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_020_fixed">
-        <item>Verschiedene Fehler im Tag-Editor behoben.</item>
-        <item>Fehler behoben, bei dem die Wiedergabe-Benachrichtigung nicht verschwand.</item>
-        <item>Mehrere Fehler behoben, die zu App-Abstürzen führten.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_070_whats_new">
-        <item>Erste öffentliche FOSS-Version von PixelPlayerOSS.</item>
-        <item>Enthält lokale Wiedergabe, Playlists, Favoriten, Lyrics, Hörstatistiken, dynamisches Material-3-Theming, Widgets sowie Backup/Wiederherstellung.</item>
-        <item>Behält die Unterstützung für selbst gehostetes Navidrome/Subsonic und Jellyfin bei, dazu optionale LRCLIB-Lyrics und die Deezer-Suche nach Künstlerbildern.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_070_improvements">
-        <item>Laufzeitabhängigkeiten zu Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Wear OS, Play-Store-Abrechnung, Firebase, Crashlytics und Google Play Services entfernt.</item>
-        <item>Öffentliches Scrobbling zu Last.fm und ListenBrainz entfernt; die Meldungen an selbst gehostete Navidrome/Subsonic-Server bleiben auf deinen eigenen Server beschränkt.</item>
-        <item>Mitgelieferte Übersetzungen und die Sprachauswahl in der App wurden für diese erste FOSS-Version entfernt; zunächst werden englische Ressourcen ausgeliefert.</item>
-        <item>Release-Pfade entfernt, die von lokalen/privaten Signierartefakten, Dummy-Signierwerten oder reinen App-Store-Annahmen abhingen.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_070_fixes">
-        <item>F-Droid-Metadaten, Fastlane-Store-Metadaten, Datenschutzhinweise, Sicherheitshinweise, Dokumentation zu Abhängigkeiten/Lizenzen und Leitfäden für Mitwirkende hinzugefügt.</item>
-        <item>Release-Builds bleiben unsigniert, wenn keine lokalen Signaturschlüssel vorhanden sind.</item>
-        <item>pixelplayer.disableReleaseSigning=true für deterministische, unsignierte Verifizierungs-Builds hinzugefügt.</item>
-        <item>Lizenznachweise für Assets und Abhängigkeiten dokumentiert, einschließlich nativer/binärer Maven-Artefakte und JitPack-Abhängigkeiten.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_070_added">
-        <item>Loopback-Cloud-Streaming erfordert jetzt ein Token pro Sitzung.</item>
-        <item>Die Backup-Wiederherstellung ignoriert Einstellungsschlüssel, die dedizierten Modul-Handlern gehören.</item>
-        <item>Das Release-Logging wurde verschärft, sodass HTTP-Request-Header und rohe Android-Logs den Timber-Release-Filter nicht umgehen.</item>
-        <item>Außerdem enthalten: Persistenz für Smart Playlists, Suche nach doppelten Titeln, Steuerung der Wiedergabegeschwindigkeit, klarere Fehlermeldungen bei Wiedergabe und Synchronisierung sowie verbesserte Barrierefreiheit.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_v020_whats_new">
-        <item>Überarbeitung im Material-3-Expressive-Design: ein neues Bewegungsschema, wellenförmige Fortschrittsanzeigen und formverändernde Animationen in der gesamten App.</item>
-        <item>Jellyfin-Server über reines HTTP sind jetzt für VPN- und Hosts im lokalen Netzwerk erlaubt.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_v020_improvements">
-        <item>Kleinere App: Schlankere Code-Shrinking-Regeln sparen etwa 1,5 MB Installationsgröße.</item>
-        <item>Schnellerer, flüssigerer Start: Die Baseline Profiles wurden von Grund auf neu erzeugt, passend zur neuen UI und den neuen Codepfaden.</item>
-        <item>Flottere Listen, Sheets und Equalizer dank einer umfassenden Compose-Performance-Überarbeitung.</item>
-    </string-array>
-    <string-array name="presentation_batch_g_changelog_v020_under_the_hood">
-        <item>Zuverlässigere Cloud-Wiedergabe: Abgebrochene Navidrome/Jellyfin-Anfragen werden beim schnellen Überspringen von Titeln nicht mehr fälschlich als Netzwerkfehler gemeldet.</item>
-        <item>Backup-, Wiederherstellungs- und Einrichtungsereignisse können bei einer Bildschirmdrehung nicht mehr verloren gehen.</item>
-        <item>Frühjahrsputz: Toter Code entfernt, veraltete APIs migriert und Abhängigkeiten aktualisiert.</item>
-    </string-array>
 </resources>

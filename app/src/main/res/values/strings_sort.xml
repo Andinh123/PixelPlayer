@@ -2,6 +2,7 @@
 <resources>
     <!-- Library sort method labels -->
     <string name="sort_method_default_order">Default Order</string>
+    <string name="sort_method_custom">Custom order</string>
     <string name="sort_method_title">Title</string>
     <string name="sort_method_filename">Filename</string>
     <string name="sort_method_artist">Artist</string>

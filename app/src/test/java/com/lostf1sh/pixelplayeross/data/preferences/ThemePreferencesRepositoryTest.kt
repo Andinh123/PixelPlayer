@@ -12,7 +12,7 @@ import java.nio.file.Files
 class ThemePreferencesRepositoryTest {
 
     @Test
-    fun `interface preferences default to the bundled font at system scale and change independently`() = runTest {
+    fun `interface scale defaults to the system scale and rejects invalid values`() = runTest {
         val tempDir = Files.createTempDirectory("interface-appearance-test")
         try {
             val repository = ThemePreferencesRepository(
@@ -22,11 +22,10 @@ class ThemePreferencesRepositoryTest {
                 )
             )
             assertEquals(InterfaceAppearance(), repository.interfaceAppearanceFlow.first())
-            repository.setUseSystemFont(true)
             repository.setInterfaceScale(110)
-            assertEquals(InterfaceAppearance(true, 110), repository.interfaceAppearanceFlow.first())
+            assertEquals(InterfaceAppearance(110), repository.interfaceAppearanceFlow.first())
             repository.setInterfaceScale(0)
-            assertEquals(InterfaceAppearance(useSystemFont = true), repository.interfaceAppearanceFlow.first())
+            assertEquals(InterfaceAppearance(), repository.interfaceAppearanceFlow.first())
         } finally {
             tempDir.toFile().deleteRecursively()
         }

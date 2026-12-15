@@ -1,10 +1,57 @@
 package com.lostf1sh.pixelplayeross.data.musicbrainz
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.runTest
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.json.JSONObject
 import org.junit.jupiter.api.Test
 
 class MusicBrainzApiServiceTest {
+    /** Answers with [codes] in turn, then keeps repeating the last one. */
+    private class FakeServer(private vararg val codes: Int) {
+        var requests = 0
+        val service = MusicBrainzApiService(
+            OkHttpClient.Builder().addInterceptor { chain ->
+                val code = codes[requests++.coerceAtMost(codes.lastIndex)]
+                Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("")
+                    .header("Retry-After", "1")
+                    .body("""{"recordings": [{"id": "found", "title": "Track"}]}""".toResponseBody())
+                    .build()
+            }.build()
+        )
+    }
+
+    @Test
+    fun `a busy server is asked again`() = runTest {
+        val server = FakeServer(503, 503, 200)
+
+        val found = server.service.searchRecording("Track", "Artist", null, null)
+
+        assertThat(found.single().recordingId).isEqualTo("found")
+        assertThat(server.requests).isEqualTo(3)
+    }
+
+    @Test
+    fun `it gives up on a server that stays busy`() = runTest {
+        val server = FakeServer(503)
+        val error = runCatching { server.service.searchRecording("Track", "Artist", null, null) }.exceptionOrNull()
+
+        assertThat(error).isInstanceOf(MusicBrainzBusyException::class.java)
+        assertThat(server.requests).isEqualTo(6)
+    }
+
+    @Test
+    fun `other errors are not retried`() = runTest {
+        val server = FakeServer(400)
+        val error = runCatching { server.service.searchRecording("Track", "Artist", null, null) }.exceptionOrNull()
+
+        assertThat(error).hasMessageThat().contains("400")
+        assertThat(server.requests).isEqualTo(1)
+    }
+
     @Test
     fun `recording query escapes lucene syntax`() {
         val query = MusicBrainzApiService.buildRecordingQuery(

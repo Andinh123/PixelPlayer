@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.lostf1sh.pixelplayeross.data.media.SongMetadataEditor
 import com.lostf1sh.pixelplayeross.data.model.Lyrics
 import com.lostf1sh.pixelplayeross.data.model.Song
+import com.lostf1sh.pixelplayeross.data.model.SyncedLine
 import com.lostf1sh.pixelplayeross.data.preferences.UserPreferencesRepository
 import com.lostf1sh.pixelplayeross.data.repository.MusicRepository
 import io.mockk.coEvery
@@ -44,45 +45,60 @@ class LyricsStateHolderTest {
         assertThat(updatedSong.albumArtUriString).isEqualTo("content://art/song_art_1.jpg")
     }
 
-    @Test
-    fun fetchLyricsForSong_usesStoredLyricsWithoutRemoteFetch() = runTest {
-        val musicRepository = mockk<MusicRepository>(relaxed = true)
-        val userPreferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
-        val songMetadataEditor = mockk<SongMetadataEditor>(relaxed = true)
+    private val stored = Lyrics(plain = listOf("Stored"), areFromRemote = false)
+    private val storedTimed = stored.copy(synced = listOf(SyncedLine(1_000, "Stored")))
+
+    private fun search(
+        stored: Pair<Lyrics, String>?,
+        online: Result<Pair<Lyrics, String>>,
+        check: suspend (MusicRepository, LyricsStateHolder, List<String>) -> Unit
+    ) = runTest {
+        val messages = mutableListOf<String>()
+        val musicRepository = mockk<MusicRepository>(relaxed = true) {
+            coEvery { getStoredLyrics(any()) } returns stored
+            coEvery { getLyricsFromRemote(any()) } returns online
+            coEvery { searchRemoteLyrics(any()) } returns Result.success("query" to emptyList())
+        }
         val holder = LyricsStateHolder(
             musicRepository = musicRepository,
-            userPreferencesRepository = userPreferencesRepository,
-            songMetadataEditor = songMetadataEditor
+            userPreferencesRepository = mockk(relaxed = true),
+            songMetadataEditor = mockk<SongMetadataEditor>(relaxed = true)
         )
-        val callback = RecordingLyricsLoadCallback()
-        val state = MutableStateFlow(StablePlayerState())
-        val song = testSong(albumArtUriString = "content://art/song_art_1.jpg").copy(
-            lyrics = "Stored lyrics"
-        )
-        val storedLyrics = Lyrics(plain = listOf("Stored lyrics"), areFromRemote = false)
-
-        holder.initialize(backgroundScope, callback, state)
-        coEvery { musicRepository.getStoredLyrics(song) } returns (storedLyrics to "Stored lyrics")
-
+        holder.initialize(backgroundScope, RecordingLyricsLoadCallback(), MutableStateFlow(StablePlayerState()))
         holder.searchUiState.test {
             assertThat(awaitItem()).isEqualTo(LyricsSearchUiState.Idle)
-
-            holder.fetchLyricsForSong(
-                song = song,
-                forcePickResults = false,
-                sourcePreference = com.lostf1sh.pixelplayeross.data.model.LyricsSourcePreference.API_FIRST
-            ) { "Lyrics already available" }
-
+            holder.fetchLyricsForSong(testSong(albumArtUriString = null), forcePickResults = false) {
+                "message".also(messages::add)
+            }
             assertThat(awaitItem()).isEqualTo(LyricsSearchUiState.Loading)
-            assertThat(awaitItem()).isEqualTo(LyricsSearchUiState.Success(storedLyrics))
+            awaitItem()
             cancelAndIgnoreRemainingEvents()
         }
-
-        assertThat(holder.searchUiState.value).isEqualTo(LyricsSearchUiState.Success(storedLyrics))
-        coVerify(exactly = 1) { musicRepository.getStoredLyrics(song) }
-        coVerify(exactly = 0) { musicRepository.getLyricsFromRemote(any()) }
-        coVerify(exactly = 0) { musicRepository.searchRemoteLyrics(any()) }
+        testScheduler.advanceUntilIdle()
+        check(musicRepository, holder, messages)
     }
+
+    @Test
+    fun searchingWithTimedLyrics_stillSearches_andLetsTheUserPick() =
+        search(storedTimed to "[00:01.00]Stored", Result.failure(IllegalStateException())) { repository, holder, _ ->
+            assertThat(holder.searchUiState.value).isInstanceOf(LyricsSearchUiState.PickResult::class.java)
+            coVerify(exactly = 1) { repository.searchRemoteLyrics(any()) }
+        }
+
+    @Test
+    fun searchingWithUntimedLyrics_takesTheTimedOnesThatAreFound() {
+        val timed = Lyrics(synced = listOf(SyncedLine(1_000, "Online")), areFromRemote = true)
+        search(stored to "Stored", Result.success(timed to "[00:01.00]Online")) { _, holder, _ ->
+            assertThat(holder.searchUiState.value).isEqualTo(LyricsSearchUiState.Success(timed))
+        }
+    }
+
+    @Test
+    fun searchingWithUntimedLyrics_saysWhenThereAreNoTimedOnes() =
+        search(stored to "Stored", Result.success(stored to "Stored")) { _, holder, messages ->
+            assertThat(holder.searchUiState.value).isEqualTo(LyricsSearchUiState.Success(stored))
+            assertThat(messages).hasSize(1)
+        }
 
     private fun testSong(albumArtUriString: String?): Song {
         return Song(

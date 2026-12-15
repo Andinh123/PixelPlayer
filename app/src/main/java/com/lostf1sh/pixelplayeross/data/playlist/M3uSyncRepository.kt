@@ -8,7 +8,6 @@ import android.provider.DocumentsContract
 import com.lostf1sh.pixelplayeross.data.model.Playlist
 import com.lostf1sh.pixelplayeross.data.model.Song
 import com.lostf1sh.pixelplayeross.data.model.isSmartPlaylist
-import com.lostf1sh.pixelplayeross.data.offline.CloudDownloadExports
 import com.lostf1sh.pixelplayeross.data.preferences.M3uSyncConfig
 import com.lostf1sh.pixelplayeross.data.preferences.M3uSyncLink
 import com.lostf1sh.pixelplayeross.data.preferences.M3uSyncPreferences
@@ -128,7 +127,6 @@ class M3uSyncRepository @Inject constructor(
     private val playlistRepository: PlaylistPreferencesRepository,
     private val musicRepository: MusicRepository,
     private val preferences: M3uSyncPreferences,
-    private val cloudDownloadExports: CloudDownloadExports,
     private val dispatchers: DispatcherProvider,
     @AppScope appScope: CoroutineScope,
 ) {
@@ -723,7 +721,6 @@ class M3uSyncRepository @Inject constructor(
             .getOrDefault(false)
 
     private suspend fun releaseTreePermission(treeUri: Uri) {
-        if (cloudDownloadExports.folder.first()?.uri == treeUri) return
         runCatching {
             resolver.releasePersistableUriPermission(treeUri, TREE_PERMISSION_FLAGS)
         }.onFailure { error ->

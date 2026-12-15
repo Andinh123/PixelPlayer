@@ -52,7 +52,7 @@ class LyricsRepositoryImplTest {
             sampleRate = 44_100
         )
 
-        val lyrics = repository.getLyrics(song, LyricsSourcePreference.EMBEDDED_FIRST)
+        val lyrics = repository.getLyrics(song, LyricsSourcePreference.API_FIRST)
 
         assertThat(lyrics).isNotNull()
         assertThat(lyrics!!.areFromRemote).isFalse()
@@ -409,7 +409,7 @@ class LyricsRepositoryImplTest {
         val song = testSong(id = "131", title = "Mùa Thu", artist = "Sài Gòn Echo", duration = 180_000L)
             .copy(lyrics = "[00:01.00]Anh v\uFFFDn nh? th\uFFFDn em")
 
-        val lyrics = repository.getLyrics(song, LyricsSourcePreference.EMBEDDED_FIRST)
+        val lyrics = repository.getLyrics(song, LyricsSourcePreference.API_FIRST)
 
         assertThat(lyrics!!.synced!!.single().line).isEqualTo("Anh vẫn nhớ thân em")
     }
@@ -564,7 +564,7 @@ class LyricsRepositoryImplTest {
             lyricsDao = mockk<LyricsDao>(relaxed = true),
             okHttpClient = mockk<OkHttpClient>(relaxed = true),
             userPreferencesRepository = userPreferencesRepository(externalLyricsEnabled = false)
-        ).getLyrics(song, LyricsSourcePreference.EMBEDDED_FIRST)
+        ).getLyrics(song, LyricsSourcePreference.API_FIRST)
 
         val lines = cached!!.synced!!
         assertThat(lines.map { it.voice }).containsExactly(1, 2).inOrder()
@@ -609,7 +609,7 @@ class LyricsRepositoryImplTest {
             lyricsDao = mockk<LyricsDao>(relaxed = true),
             okHttpClient = mockk<OkHttpClient>(relaxed = true),
             userPreferencesRepository = userPreferencesRepository(externalLyricsEnabled = false)
-        ).getLyrics(song, LyricsSourcePreference.EMBEDDED_FIRST)
+        ).getLyrics(song, LyricsSourcePreference.API_FIRST)
 
         val lines = cached!!.synced!!
         assertThat(lines.map { it.line }).containsExactly("", "Sung line", "", "Next line").inOrder()

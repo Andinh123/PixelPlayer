@@ -1,6 +1,5 @@
 package com.lostf1sh.pixelplayeross.presentation.components
 
-import com.lostf1sh.pixelplayeross.ui.theme.withInterfaceFont
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,11 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -422,29 +418,15 @@ private fun ViewAllDailyMixButton(
     }
 }
 
-@OptIn(ExperimentalTextApi::class)
 @Composable
 private fun rememberDailyMixTitleStyle(): TextStyle {
     return remember {
         TextStyle(
-            fontFamily = FontFamily(
-                Font(
-                    resId = R.font.gflex_variable,
-                    variationSettings = FontVariation.Settings(
-                        FontVariation.weight(630),
-                        FontVariation.width(136f),
-                        FontVariation.grade(40),
-                        FontVariation.Setting("ROND", 100f),
-                        FontVariation.Setting("XTRA", 520f),
-                        FontVariation.Setting("YOPQ", 90f),
-                        FontVariation.Setting("YTLC", 505f)
-                    )
-                )
-            ),
+            fontFamily = FontFamily.Default,
             fontWeight = FontWeight(630),
             fontSize = 20.sp,
             lineHeight = 22.sp,
             letterSpacing = (-0.35).sp
         )
-    }.withInterfaceFont()
+    }
 }

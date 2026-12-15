@@ -237,6 +237,18 @@ object SettingsRegistry {
                 onToggle = { viewModel, checked -> viewModel.setExternalLyricsEnabled(checked) }
             ),
             SettingSpec(
+                id = "library_musicbrainz_match",
+                itemKey = "item_library_musicbrainz_match",
+                titleRes = R.string.musicbrainz_auto_match_title,
+                subtitleRes = R.string.musicbrainz_auto_match_subtitle,
+                category = SettingsCategory.LIBRARY,
+                subscreenRoute = Screen.SettingsCategory.createRoute("library"),
+                type = SettingType.SWITCH,
+                keywordsStatic = listOf("musicbrainz", "metadata", "tags", "album", "year", "downloads"),
+                getValue = { it.musicBrainzMatchEnabled },
+                onToggle = { viewModel, checked -> viewModel.setMusicBrainzMatchEnabled(checked) }
+            ),
+            SettingSpec(
                 id = "library_external_artist_images",
                 itemKey = "item_library_external_artist_images",
                 titleRes = R.string.setcat_external_artist_images_title,
@@ -324,7 +336,7 @@ object SettingsRegistry {
                 category = SettingsCategory.PLAYBACK,
                 subscreenRoute = Screen.LyricsSettings.createRoute(),
                 type = SettingType.NAVIGABLE_CARD,
-                keywordsStatic = listOf("lyrics source", "embedded", "online", "priority", "lrc", "lrclib")
+                keywordsStatic = listOf("lyrics source", "online", "priority", "lrc", "lrclib")
             ),
             SettingSpec(
                 id = "lyrics_reset_imported",
@@ -347,19 +359,18 @@ object SettingsRegistry {
                 subscreenRoute = Screen.Accounts.createRoute(),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf(
-                    "accounts", "navidrome", "jellyfin", "subsonic", "streaming",
-                    "server", "login", "favorites", "favourites", "sync"
+                    "accounts", "listenbrainz", "login"
                 )
             ),
             SettingSpec(
-                id = "cloud_downloads",
-                itemKey = "item_cloud_downloads",
-                titleRes = R.string.cloud_downloads_title,
-                subtitleRes = R.string.cloud_downloads_settings_subtitle,
+                id = "link_downloads",
+                itemKey = "item_link_downloads",
+                titleRes = R.string.link_downloads_title,
+                subtitleRes = R.string.link_downloads_settings_subtitle,
                 category = SettingsCategory.LIBRARY,
-                subscreenRoute = Screen.CloudDownloads.route,
+                subscreenRoute = Screen.LinkDownloads.route,
                 type = SettingType.NAVIGABLE_CARD,
-                keywordsStatic = listOf("downloads", "offline", "cloud", "storage", "navidrome", "jellyfin")
+                keywordsStatic = listOf("downloads", "youtube", "link", "share", "yt-dlp", "mp3", "opus", "aac", "quality")
             ),
             SettingSpec(
                 id = "accounts_listenbrainz",
@@ -402,18 +413,6 @@ object SettingsRegistry {
                 subscreenRoute = Screen.SettingsCategory.createRoute("appearance"),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("amoled", "black", "oled", "true black", "dark", "theme", "preset")
-            ),
-            SettingSpec(
-                id = "appearance_system_font",
-                itemKey = "item_appearance_system_font",
-                titleRes = R.string.setcat_system_font_title,
-                subtitleRes = R.string.setcat_system_font_subtitle,
-                category = SettingsCategory.APPEARANCE,
-                subscreenRoute = Screen.SettingsCategory.createRoute("appearance"),
-                type = SettingType.SWITCH,
-                keywordsStatic = listOf("font", "typeface", "text", "system"),
-                getValue = { it.interfaceAppearance.useSystemFont },
-                onToggle = { viewModel, checked -> viewModel.setUseSystemFont(checked) }
             ),
             SettingSpec(
                 id = "appearance_interface_scale",
@@ -979,16 +978,6 @@ object SettingsRegistry {
                 subscreenRoute = Screen.SettingsCategory.createRoute("about"),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("version", "credits", "about", "info", "app")
-            ),
-            SettingSpec(
-                id = "updates",
-                itemKey = "item_updates",
-                titleRes = R.string.updates_title,
-                subtitleRes = R.string.updates_settings_subtitle,
-                category = SettingsCategory.ABOUT,
-                subscreenRoute = Screen.Updates.route,
-                type = SettingType.NAVIGABLE_CARD,
-                keywordsStatic = listOf("update", "upgrade", "version", "alpha", "stable", "f-droid", "github", "channel")
             ),
             SettingSpec(
                 id = "about_licenses",

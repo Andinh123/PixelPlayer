@@ -27,6 +27,9 @@ data class MusicBrainzMatch(
     val disambiguation: String?
 )
 
+/** MusicBrainz kept turning requests away, which it does to everyone when it has too many. */
+class MusicBrainzBusyException : IOException("MusicBrainz is busy")
+
 @Singleton
 class MusicBrainzApiService @Inject constructor(
     baseClient: OkHttpClient
@@ -54,12 +57,6 @@ class MusicBrainzApiService @Inject constructor(
         album: String?,
         durationMs: Long?
     ): List<MusicBrainzMatch> = requestMutex.withLock {
-        val elapsed = SystemClock.elapsedRealtime() - lastRequestStartedAt
-        if (elapsed in 0 until MIN_REQUEST_INTERVAL_MS) {
-            delay(MIN_REQUEST_INTERVAL_MS - elapsed)
-        }
-        lastRequestStartedAt = SystemClock.elapsedRealtime()
-
         val query = buildRecordingQuery(title, artist, album)
         val url = API_ROOT.toHttpUrl().newBuilder()
             .addPathSegment("recording")
@@ -69,24 +66,45 @@ class MusicBrainzApiService @Inject constructor(
             .build()
         val request = Request.Builder().url(url).get().build()
 
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                throw IOException("MusicBrainz returned HTTP ${response.code}")
+        parseSearchResponse(
+            json = JSONObject(fetch(request)),
+            expectedTitle = title,
+            expectedArtist = artist,
+            expectedAlbum = album,
+            expectedDurationMs = durationMs
+        )
+    }
+
+    /** Waits and asks again while the server is too busy to answer, a little longer each time. */
+    private suspend fun fetch(request: Request): String {
+        for (attempt in 0 until MAX_ATTEMPTS) {
+            val elapsed = SystemClock.elapsedRealtime() - lastRequestStartedAt
+            if (elapsed in 0 until MIN_REQUEST_INTERVAL_MS) {
+                delay(MIN_REQUEST_INTERVAL_MS - elapsed)
             }
-            parseSearchResponse(
-                json = JSONObject(response.body.string()),
-                expectedTitle = title,
-                expectedArtist = artist,
-                expectedAlbum = album,
-                expectedDurationMs = durationMs
-            )
+            lastRequestStartedAt = SystemClock.elapsedRealtime()
+
+            val askedToWaitMs = client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) return response.body.string()
+                if (response.code !in BUSY_CODES) throw IOException("MusicBrainz returned HTTP ${response.code}")
+                (response.header("Retry-After")?.toLongOrNull() ?: 0L) * 1_000L
+            }
+            if (askedToWaitMs > MAX_RETRY_DELAY_MS) break
+            if (attempt < MAX_ATTEMPTS - 1) {
+                delay(maxOf(askedToWaitMs, (FIRST_RETRY_DELAY_MS shl attempt).coerceAtMost(MAX_RETRY_DELAY_MS)))
+            }
         }
+        throw MusicBrainzBusyException()
     }
 
     companion object {
         private const val API_ROOT = "https://musicbrainz.org/ws/2/"
         private const val MAX_RESULTS = 8
         private const val MIN_REQUEST_INTERVAL_MS = 1_100L
+        private const val MAX_ATTEMPTS = 6
+        private const val FIRST_RETRY_DELAY_MS = 1_000L
+        private const val MAX_RETRY_DELAY_MS = 8_000L
+        private val BUSY_CODES = setOf(429, 503)
 
         internal fun buildRecordingQuery(title: String, artist: String, album: String?): String {
             val terms = mutableListOf(

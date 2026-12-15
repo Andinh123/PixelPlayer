@@ -128,7 +128,6 @@
     <string name="presentation_batch_f_sync_phase_reading_mediastore">Leser MediaStore</string>
     <string name="presentation_batch_f_sync_phase_saving_db">Lagrer til database</string>
     <string name="presentation_batch_f_sync_phase_scanning_lrc">Skanner sangtekstfiler</string>
-    <string name="presentation_batch_f_sync_phase_syncing_cloud">Synkroniserer skykilder</string>
     <string name="presentation_batch_f_sync_progress_detailed">%1$s • %2$d%% (%3$d/%4$d)</string>
     <string name="presentation_batch_f_sync_progress_indeterminate">%1$s…</string>
     <string name="presentation_batch_f_tab_default">Standard</string>

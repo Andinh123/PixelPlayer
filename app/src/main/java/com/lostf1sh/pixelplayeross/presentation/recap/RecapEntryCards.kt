@@ -2,6 +2,7 @@
 
 package com.lostf1sh.pixelplayeross.presentation.recap
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -94,7 +95,7 @@ fun RecapStatsCard(
                 Text(
                     text = stringResource(primary.titleRes(), primary.year),
                     style = MaterialTheme.typography.titleLarge,
-                    fontFamily = rememberRecapFlexFont(weight = 760, width = 114f),
+                    fontWeight = FontWeight(760),
                     color = content,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -175,7 +176,7 @@ fun RecapHomeCard(
             Text(
                 text = stringResource(R.string.recap_intro_kicker),
                 style = MaterialTheme.typography.labelLarge,
-                fontFamily = rememberRecapFlexFont(weight = 660, width = 110f),
+                fontWeight = FontWeight(660),
                 color = content.copy(alpha = 0.82f),
                 modifier = Modifier.padding(end = 40.dp)
             )
@@ -183,7 +184,7 @@ fun RecapHomeCard(
             Text(
                 text = stringResource(R.string.recap_home_card_title, entry.year),
                 style = MaterialTheme.typography.headlineSmall,
-                fontFamily = rememberRecapFlexFont(weight = 840, width = 116f),
+                fontWeight = FontWeight(840),
                 color = content,
                 modifier = Modifier.padding(end = 40.dp)
             )

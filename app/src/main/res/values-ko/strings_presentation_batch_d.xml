@@ -8,8 +8,6 @@
     <string name="presentation_batch_d_cd_play_title">%1$s 재생</string>
     <string name="presentation_batch_d_cd_shuffle_play_artist">아티스트 셔플 재생</string>
     <string name="presentation_batch_d_change_photo">사진 변경</string>
-    <string name="presentation_batch_d_cloud_only">클라우드 전용</string>
-    <string name="presentation_batch_d_cloud_sources_heading">클라우드</string>
     <string name="presentation_batch_d_edit_artist_image_cd">아티스트 이미지 수정</string>
     <string name="presentation_batch_d_edit_library_tabs_cd">편집</string>
     <string name="presentation_batch_d_eq_band_bass">베이스</string>

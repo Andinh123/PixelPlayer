@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Dataset
@@ -111,7 +112,8 @@ private data class LibraryToolbarContent(
     val folderRootPath: String,
     val folderRootLabel: String,
     val currentStorageFilter: StorageFilter,
-    val iconRotation: Float
+    val iconRotation: Float,
+    val showReorderButton: Boolean
 ) {
     val mode: LibraryToolbarMode
         get() = when {
@@ -142,7 +144,9 @@ fun LibraryActionRow(
     isShuffleEnabled: Boolean = false,
     showStorageFilterButton: Boolean = false,
     currentStorageFilter: StorageFilter = StorageFilter.ALL,
-    onStorageFilterClick: () -> Unit = {}
+    onStorageFilterClick: () -> Unit = {},
+    showReorderButton: Boolean = false,
+    onReorderClick: () -> Unit = {}
 ) {
     // Animate complete arrangements so departing controls keep their tab's labels and width.
     AnimatedContent(
@@ -157,7 +161,8 @@ fun LibraryActionRow(
             folderRootPath = folderRootPath,
             folderRootLabel = folderRootLabel,
             currentStorageFilter = currentStorageFilter,
-            iconRotation = iconRotation
+            iconRotation = iconRotation,
+            showReorderButton = showReorderButton
         ),
         contentKey = { it.mode },
         contentAlignment = Alignment.CenterStart,
@@ -179,7 +184,8 @@ fun LibraryActionRow(
             onImportM3uClick = onImportM3uClick,
             onFolderClick = onFolderClick,
             onNavigateBack = onNavigateBack,
-            onStorageFilterClick = onStorageFilterClick
+            onStorageFilterClick = onStorageFilterClick,
+            onReorderClick = onReorderClick
         )
     }
 }
@@ -194,7 +200,8 @@ private fun LibraryActionRowContent(
     onImportM3uClick: () -> Unit,
     onFolderClick: (String) -> Unit,
     onNavigateBack: () -> Unit,
-    onStorageFilterClick: () -> Unit
+    onStorageFilterClick: () -> Unit,
+    onReorderClick: () -> Unit
 ) {
     val isPlaylistTab = content.isPlaylistTab
     val showSortButton = content.showSortButton
@@ -226,7 +233,7 @@ private fun LibraryActionRowContent(
                 val innerCorner = 8.dp
 
                 val newButtonEndCorner by animateDpAsState(
-                    targetValue = if (shouldShowImport) innerCorner else outerCorner,
+                    targetValue = if (shouldShowImport || content.showReorderButton) innerCorner else outerCorner,
                     label = "NewButtonEndCorner"
                 )
 
@@ -276,6 +283,36 @@ private fun LibraryActionRowContent(
                             Text(
                                 modifier = Modifier.animateContentSize(),
                                 text = text,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = content.showReorderButton) {
+                        FilledTonalButton(
+                            onClick = onReorderClick,
+                            shape = RoundedCornerShape(
+                                topStart = innerCorner, bottomStart = innerCorner,
+                                topEnd = outerCorner, bottomEnd = outerCorner
+                            ),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(start = 4.dp).height(genHeight)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SwapVert,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.library_reorder),
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Medium

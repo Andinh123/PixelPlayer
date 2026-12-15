@@ -152,7 +152,7 @@ fun ReorderTabsSheet(
     )
     var isLoading by remember { mutableStateOf(false) }
 
-    val hiddenTabs = remember(localTabs) { hiddenLibraryTabs(localTabs) }
+    val hiddenTabs = remember(localTabs) { hiddenLibraryTabs(localTabs) - LibraryTabId.Liked }
 
     ModalBottomSheet(
         onDismissRequest = { onDismiss() },

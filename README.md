@@ -27,13 +27,29 @@
   <img src="assets/screenshot4.jpeg" alt="PixelPlayerOSS lyrics screen" width="205"/>
 </p>
 
+## About this copy
+
+This is a modified, personal build of [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayerOSS), changed in December 2026. It is not an official release. What differs from upstream:
+
+- Package name `com.pixelplayer.personal`, so it installs next to the published app.
+- Links shared from YouTube and other sites are downloaded with yt-dlp as Opus, AAC or MP3, tagged, and saved to `Music/PixelPlayer`.
+- The Search tab also finds videos on YouTube, to listen to their sound or download them.
+- A text file with one link on each line can be imported, from Downloads, the Library's import button or by sharing it. Format and quality are chosen once for the whole list, and the first link ends up on top.
+- When YouTube limits downloads, the songs wait: one is tried after 30 minutes, then less and less often, and the rest follow once it works.
+- The Library's songs can be dragged into an order of your own, with the Custom sort.
+- Songs can be trimmed, cut and merged; every edit is saved as a new file.
+- Song lists exported as CSV (Exportify's format) import as playlists. Songs not on the device take their place once they are.
+- Navidrome/Subsonic and Jellyfin support is removed.
+- Lyrics LRCLIB doesn't have, or only has untimed, are also looked for on NetEase, KuGou and lyrics.ovh.
+- Album covers can be searched on Deezer and iTunes from a song's edit screen.
+- No side menu, and no in-app changelog.
+- LRCLIB lyrics are on by default, and downloads are matched with MusicBrainz by default.
+- No bundled fonts; the interface uses the device's own.
+- No in-app updater, as it could only offer upstream's builds.
+
 ## What It Is
 
-PixelPlayerOSS is an Android music player maintained by [@lostf1sh](https://github.com/lostf1sh). It focuses on local playback, self-hosted music libraries, expressive Material 3 UI, and user-controlled online lookups.
-
-The app works offline by default. Optional online services are disabled until you enable them in setup or settings.
-
-Package name: `com.lostf1sh.pixelplayeross`
+PixelPlayerOSS is an Android music player maintained by [@lostf1sh](https://github.com/lostf1sh). It focuses on local playback, expressive Material 3 UI, and user-controlled online lookups.
 
 ## Why This Exists
 
@@ -41,18 +57,16 @@ PixelPlayerOSS keeps the player FOSS-oriented and removes integrations that are 
 
 Removed integrations include Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Wear OS, Play Store billing, Firebase, Crashlytics, and Google Play Services runtime dependencies.
 
-Cloud playback is limited to self-hosted sources: Navidrome/Subsonic and Jellyfin.
-
 ## Features
 
 | Area | Highlights |
 | --- | --- |
 | Playback | Media3 playback engine, FFmpeg support, gapless playback, crossfade, custom transitions, queue controls, shuffle, repeat, sleep timer, external file playback |
 | Library | Local scanning for MP3, FLAC, AAC, OGG, WAV, M4A, albums, artists, genres, folders, favorites, playlists, stats, metadata editing |
-| Self-hosted | Navidrome/Subsonic and Jellyfin login, sync, streaming, artwork, and app-private offline downloads |
-| Lyrics | Embedded lyrics, local `.lrc` files, lyrics import/editing, optional LRCLIB lookup |
+| Downloads | Audio from shared links as Opus, AAC or MP3 in four qualities, with tags and cover art |
+| Lyrics | Embedded lyrics, local `.lrc` files, lyrics import/editing, LRCLIB lookup |
 | Artwork | Local artwork, album-art palette extraction, optional Deezer artist image lookup |
-| Metadata | On-demand MusicBrainz matching for recording, release, and artist identifiers |
+| Metadata | MusicBrainz matching for recording, release, and artist identifiers: automatic for downloads, on demand for other tracks |
 | UI | Jetpack Compose, Material 3, dynamic color, light/dark themes, Glance widgets, animated player surfaces |
 | Backup | Preferences, playlists, favorites, lyrics, stats, and app state backup/restore |
 
@@ -62,13 +76,15 @@ PixelPlayerOSS separates offline playback from network lookups.
 
 | Service | Purpose | Default |
 | --- | --- | --- |
-| Navidrome/Subsonic | Self-hosted library sync, streaming, and offline downloads | User login required |
-| Jellyfin | Self-hosted library sync, streaming, and offline downloads | User login required |
-| MusicBrainz | On-demand metadata matching and identifier enrichment | Only when requested |
-| LRCLIB | Search online lyrics when local or embedded lyrics are missing | Off |
+| The shared link's own site | Fetch the audio with yt-dlp | Only when you share or paste a link |
+| GitHub | Keep yt-dlp up to date, at most once a day | Only when downloading |
+| MusicBrainz | Match downloads, and other tracks on demand | On for downloads |
+| LRCLIB | Search online lyrics when local or embedded lyrics are missing | On |
+| NetEase, KuGou, lyrics.ovh | Lyrics LRCLIB doesn't have, or only has untimed | On |
 | Deezer | Fetch missing artist artwork and cache it locally | Off |
+| Deezer, iTunes | Album covers | Only when you search for one |
 
-LRCLIB and Deezer can be enabled during first-run setup or later from `Settings > Music Management > Optional online services`. MusicBrainz searches run only when you choose the lookup action for a track.
+All of these can be changed under `Settings > Music Management > Optional online services`.
 
 ## Requirements
 

@@ -295,7 +295,6 @@ fun LyricsSettingsScreen(
                         label = stringResource(R.string.setcat_lyrics_source_priority_label),
                         description = stringResource(R.string.setcat_lyrics_source_priority_desc),
                         options = mapOf(
-                            LyricsSourcePreference.EMBEDDED_FIRST.name to stringResource(R.string.setcat_lyrics_embedded_first),
                             LyricsSourcePreference.API_FIRST.name to stringResource(R.string.setcat_lyrics_online_first),
                             LyricsSourcePreference.LOCAL_FIRST.name to stringResource(R.string.setcat_lyrics_local_first)
                         ),

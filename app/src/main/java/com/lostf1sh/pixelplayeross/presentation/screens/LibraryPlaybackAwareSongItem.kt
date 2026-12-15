@@ -37,6 +37,8 @@ internal fun LibraryPlaybackAwareSongItem(
     isSelectionMode: Boolean = false,
     onLongPress: () -> Unit = {},
     onSwipeToQueue: (() -> Unit)? = null,
+    dragHandle: (@Composable () -> Unit)? = null,
+    showMoreOptionsButton: Boolean = true,
     onMoreOptionsClick: (Song) -> Unit,
     onClick: () -> Unit
 ) {
@@ -66,6 +68,8 @@ internal fun LibraryPlaybackAwareSongItem(
         isSelectionMode = isSelectionMode,
         onLongPress = onLongPress,
         onSwipeToQueue = onSwipeToQueue,
+        dragHandle = dragHandle,
+        showMoreOptionsButton = showMoreOptionsButton,
         onMoreOptionsClick = onMoreOptionsClick,
         onClick = onClick
     )

@@ -29,7 +29,6 @@
     <string name="song_field_artist_optional">Nghệ sĩ (không bắt buộc)</string>
 
     <string name="song_picker_title">Thêm bài hát</string>
-    <string name="cd_confirm_add_songs">Thêm các bài hát đã chọn</string>
     <string name="song_picker_action_add">Thêm</string>
     <string name="song_picker_search_label">Tìm kiếm hoặc lọc bài hát…</string>
     <string name="song_picker_filter_favorites">Đã thích</string>

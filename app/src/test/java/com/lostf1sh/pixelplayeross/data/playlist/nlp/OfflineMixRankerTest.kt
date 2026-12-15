@@ -52,7 +52,7 @@ class OfflineMixRankerTest {
     }
     @Test fun `diversity and duplicate recordings across sources`() {
         val songs = (0 until 100).map { song(it, "artist${it / 10}") }
-        val duplicate = songs.first().copy(id = "navidrome:copy")
+        val duplicate = songs.first().copy(id = "other:copy")
         val ids = mix(songs + songs.first() + duplicate, count = 30)
         val byId = (songs + duplicate).associateBy { it.id }
         assertEquals(30, ids.size)

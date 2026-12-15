@@ -45,15 +45,9 @@ The full text of every license listed here is bundled in `licenses/texts/`.
 | TagLib (native audio metadata library) | TagLib authors · `https://taglib.org` | LGPL-2.1 |
 | JAudioTagger | Paul Taylor and JAudioTagger contributors | LGPL-2.1 |
 | Jellyfin FFmpeg decoder (`libffmpegJNI.so`) | Jellyfin · `https://github.com/jellyfin/jellyfin-androidx-media` | GPL-3.0 |
+| youtubedl-android, with its bundled Python, FFmpeg, QuickJS and yt-dlp builds | yausername, JunkFood02 and contributors · `https://github.com/yausername/youtubedl-android` | GPL-3.0 |
 | pinyin4j | Li Min and pinyin4j contributors | BSD 3-Clause |
 | JDOM 2 | Jason Hunter & Brett McLaughlin | JDOM License |
-
-## Bundled fonts
-
-| Asset | Copyright | License |
-| --- | --- | --- |
-| Google Sans Flex (`gflex_variable.ttf`) | Google LLC · `https://fonts.google.com/specimen/Google+Sans+Flex` | SIL Open Font License 1.1 |
-| Roboto Flex (`genre_variable.ttf`) | The Roboto Flex Project Authors · `https://github.com/googlefonts/roboto-flex` | SIL Open Font License 1.1 |
 
 ## Bundled data assets
 

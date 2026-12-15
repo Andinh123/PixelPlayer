@@ -1,13 +1,5 @@
 package com.lostf1sh.pixelplayeross.presentation.selection
 
-import com.lostf1sh.pixelplayeross.data.model.StorageFilter
-
-/** Mirrors the filter used by the visible library when local media is globally hidden. */
-internal fun effectiveLibraryStorageFilter(
-    selected: StorageFilter,
-    hideLocalMedia: Boolean,
-): StorageFilter = if (hideLocalMedia) StorageFilter.ONLINE else selected
-
 /** Toggles one item while preserving the order in which categories were selected. */
 internal fun <T, K> toggleOrderedSelection(
     current: List<T>,

@@ -48,7 +48,6 @@
     <string name="cd_play_selected_albums">Seçilen albümleri oynat</string>
     <string name="cd_play_selected_albums_next">Seçilen albümleri sıradaki olarak oynat</string>
     <string name="cd_play_song_action">Şarkıyı oynat</string>
-    <string name="cd_provider_icon">Sağlayıcı</string>
     <string name="cd_remove_from_favorites">Favorilerden kaldır</string>
     <string name="cd_repeat">Tekrarla</string>
     <string name="cd_replaygain_album">ReplayGain albüm</string>
@@ -148,7 +147,6 @@
     <string name="song_info_label_duration">Süre</string>
     <string name="song_info_label_song_metadata">Şarkı bilgisi</string>
     <string name="song_info_ringtone_failed">Zil sesi ayarlanamadı: %1$s</string>
-    <string name="song_info_ringtone_local_only">Yalnızca yerel şarkılar zil sesi olarak kullanılabilir.</string>
     <string name="song_info_ringtone_missing_file">Bu ses dosyası zil sesi için hazırlanamadı.</string>
     <string name="song_info_ringtone_permission_missing">Sistem ayarlarını değiştirme etkinleştirilmedi.</string>
     <string name="song_info_set_as_short">Şu şekilde ayarla:</string>

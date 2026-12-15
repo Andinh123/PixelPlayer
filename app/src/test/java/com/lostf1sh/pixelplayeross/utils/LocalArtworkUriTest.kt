@@ -3,16 +3,26 @@ package com.lostf1sh.pixelplayeross.utils
 import com.google.common.truth.Truth.assertThat
 import com.lostf1sh.pixelplayeross.data.database.AlbumEntity
 import com.lostf1sh.pixelplayeross.data.database.toAlbum
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LocalArtworkUriTest {
 
     @Test
+    fun `a changed file gets a new cover address, an unchanged one keeps its own`() {
+        val edited = LocalArtworkUri.buildSongUri(7) + "?t=5"
+
+        assertEquals(LocalArtworkUri.buildSongUri(7) + "?t=9", LocalArtworkUri.afterRescan(7, edited, true, 9))
+        assertEquals(edited, LocalArtworkUri.afterRescan(7, edited, false, 9))
+        assertEquals(LocalArtworkUri.buildSongUri(7), LocalArtworkUri.afterRescan(7, null, false, 9))
+        assertEquals(LocalArtworkUri.buildSongUri(7), LocalArtworkUri.afterRescan(7, "content://other/7", false, 9))
+    }
+
+    @Test
     fun resolveSongArtworkUri_convertsLegacyLocalCacheUriToStableUri() {
         val resolved = LocalArtworkUri.resolveSongArtworkUri(
             storedUri = "content://com.lostf1sh.pixelplayeross.provider/cache/song_art_42.jpg",
-            songId = 42L,
-            contentUriString = "content://media/external/audio/media/42"
+            songId = 42L
         )
 
         assertThat(resolved).isEqualTo(LocalArtworkUri.buildSongUri(42L))
@@ -22,8 +32,7 @@ class LocalArtworkUriTest {
     fun resolveSongArtworkUri_convertsSharedArtworkUriToStableUri() {
         val resolved = LocalArtworkUri.resolveSongArtworkUri(
             storedUri = "content://com.lostf1sh.pixelplayeross.artwork/song/42?t=1234",
-            songId = 42L,
-            contentUriString = "content://media/external/audio/media/42"
+            songId = 42L
         )
 
         assertThat(resolved).isEqualTo(LocalArtworkUri.buildSongUri(42L))
@@ -33,22 +42,10 @@ class LocalArtworkUriTest {
     fun resolveSongArtworkUri_keepsRemoteArtworkUriUntouched() {
         val resolved = LocalArtworkUri.resolveSongArtworkUri(
             storedUri = "https://example.com/cover.jpg",
-            songId = 42L,
-            contentUriString = "content://media/external/audio/media/42"
+            songId = 42L
         )
 
         assertThat(resolved).isEqualTo("https://example.com/cover.jpg")
-    }
-
-    @Test
-    fun resolveSongArtworkUri_keepsCloudSourceArtworkUntouched() {
-        val resolved = LocalArtworkUri.resolveSongArtworkUri(
-            storedUri = "navidrome_cover://cover-123",
-            songId = 42L,
-            contentUriString = "navidrome://song-123"
-        )
-
-        assertThat(resolved).isEqualTo("navidrome_cover://cover-123")
     }
 
     @Test
